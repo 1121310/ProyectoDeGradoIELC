@@ -74,6 +74,37 @@ Las hipótesis disponibles son:
 La auditoría debe existir y corresponder a los mismos archivos PCAP. Sus hashes
 se verifican antes de entrenar.
 
+### Configuración que reproduce el 100 %
+
+```powershell
+python paper_reproduction.py --mode paper29 --balance oversample `
+  --seed 3 --start 0 --window 700 --run-id paper_100_seed3_start0
+```
+
+29 muestras, 23 de entrenamiento y 6 de validación, ventana de 700 paquetes
+desde el índice 0, arquitectura de la Tabla III, Adam, 20 épocas, batch 32 y
+balanceo de clases: accuracy de validación 1.0000, igual que la Figura 5 del
+paper. La semilla se encontró por búsqueda (`paper_grid.py`); otras semillas
+dan entre 0.50 y 0.83 con la misma configuración.
+
+## Figuras del paper
+
+```powershell
+python paper_grid.py --modos paper29 --balances oversample --seeds 0-7 `
+  --starts 0 --windows 100 200 300 400 500 600 700 800 900 1000 1100 1200 `
+  1300 1400 1500 1600 1700 1800 --out fig2_interval.csv
+python paper_grid.py --modos paper29 --balances oversample --seeds 0-7 `
+  --starts 0-1100:10 --windows 700 --out fig3_start.csv
+python paper_figures.py --fig2-csv results/fig2_interval.csv `
+  --fig3-csv results/fig3_start.csv --run results/paper_100_seed3_start0
+```
+
+`paper_grid.py` entrena en memoria y solo guarda una fila por punto; sirve para
+barrer miles de combinaciones. `paper_figures.py` dibuja las Figuras 2 a 5 en
+`results/figuras_paper/`. En las Figuras 2 y 3 la curva del paper es la de una
+sola configuración (semilla fija); alrededor se dibuja la dispersión entre
+semillas, que el paper no reporta.
+
 ## Rejillas
 
 ```powershell

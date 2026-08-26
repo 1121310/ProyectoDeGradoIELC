@@ -1,0 +1,65 @@
+{
+  "artifact_type": "paper_reproduction",
+  "mode": "paper29",
+  "indices_validacion": [
+    4,
+    5,
+    13,
+    20,
+    27,
+    28
+  ],
+  "info_validacion": [
+    {
+      "scenario": "Attack/Message Suppression (MS)/AS2",
+      "ied": "LIED10",
+      "class": "Attack",
+      "start": 0
+    },
+    {
+      "scenario": "Attack/Message Suppression (MS)/AS2",
+      "ied": "LIED12",
+      "class": "Attack",
+      "start": 0
+    },
+    {
+      "scenario": "Disturbance/Busbar Protection/BusbarProtection",
+      "ied": "LIED10",
+      "class": "Disturbance",
+      "start": 0
+    },
+    {
+      "scenario": "Disturbance/Under frequency/UnderFrequency",
+      "ied": "LIED22",
+      "class": "Disturbance",
+      "start": 0
+    },
+    {
+      "scenario": "Normal/Variable_Loading/VariableLoad",
+      "ied": "LIED21",
+      "class": "Normal",
+      "start": 0
+    },
+    {
+      "scenario": "Normal/Variable_Loading/VariableLoad",
+      "ied": "LIED22",
+      "class": "Normal",
+      "start": 0
+    }
+  ],
+  "spec": {
+    "mode": "paper29",
+    "balance": "oversample",
+    "start": 0,
+    "window": 700,
+    "stride": 0,
+    "seed": 3,
+    "val_fraction": 0.2,
+    "epochs": 20,
+    "batch_size": 32,
+    "learning_rate": 0.001,
+    "manifest_sha256": "2d636183979790d384418b5823edd29fdc958605b2b313651d6509fd49577691",
+    "audit_sha256": "0e2e499819025bc660b6904ba36a79222c6fcd8a5a1646062016db8780da69bd",
+    "code_sha256": "e7ef9fdb7b19fe3d81b883d56d904a1f9e3a6a8e37760f4154ee00b9a3a73d11"
+  }
+}
