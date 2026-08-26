@@ -1,0 +1,79 @@
+============================================================================================================================
+RECONSTRUCCIÓN 'paper29': C — diferencias verificadas en PCAP, restringidas a 4 IEDs
+============================================================================================================================
+ id class        scenario                                 IED       start    end  n_pkts   señal?    conjunto
+  1 Normal       Normal/No_Variable_Loading/Normal        LIED10        0    700    1800       no       train
+  2 Normal       Normal/No_Variable_Loading/Normal        LIED12        0    700    1800       no       train
+  3 Normal       Normal/No_Variable_Loading/Normal        LIED21        0    700    1800       no       train
+  4 Normal       Normal/No_Variable_Loading/Normal        LIED22        0    700    1800       no  VALIDACION
+  5 Normal       Normal/Variable_Loading/VariableLoad     LIED10        0    700    1800       no  VALIDACION
+  6 Normal       Normal/Variable_Loading/VariableLoad     LIED12        0    700    1800       no       train
+  7 Normal       Normal/Variable_Loading/VariableLoad     LIED21        0    700    1800       no       train
+  8 Normal       Normal/Variable_Loading/VariableLoad     LIED22        0    700    1800       no       train
+  9 Disturbance  Disturbance/Breaker Failure/BreakFailure LIED10        0    700    1800       no       train
+ 10 Disturbance  Disturbance/Breaker Failure/BreakFailure LIED12        0    700    1800       no       train
+ 11 Disturbance  Disturbance/Breaker Failure/BreakFailure LIED21        0    700    1800       no       train
+ 12 Disturbance  Disturbance/Breaker Failure/BreakFailure LIED22        0    700    1800       no       train
+ 13 Disturbance  Disturbance/Busbar Protection/BusbarP... LIED10        0    700    1800       no  VALIDACION
+ 14 Disturbance  Disturbance/Busbar Protection/BusbarP... LIED12        0    700    1800       no       train
+ 15 Disturbance  Disturbance/Busbar Protection/BusbarP... LIED21        0    700    1800       no       train
+ 16 Disturbance  Disturbance/Busbar Protection/BusbarP... LIED22        0    700    1800       no       train
+ 17 Disturbance  Disturbance/Under frequency/UnderFreq... LIED10        0    700    1800       no  VALIDACION
+ 18 Disturbance  Disturbance/Under frequency/UnderFreq... LIED12        0    700    1800       no       train
+ 19 Disturbance  Disturbance/Under frequency/UnderFreq... LIED21        0    700    1800       no       train
+ 20 Disturbance  Disturbance/Under frequency/UnderFreq... LIED22        0    700    1800       no       train
+ 21 Attack       Attack/Data Manipulation (DM)/AS1        LIED10        0    700    1803       SI  VALIDACION
+ 22 Attack       Attack/Data Manipulation (DM)/AS3        LIED22        0    700    1805       SI       train
+ 23 Attack       Attack/Message Suppression (MS)/AS1      LIED10        0    700    1801       SI       train
+ 24 Attack       Attack/Message Suppression (MS)/AS1      LIED12        0    700    1801       SI       train
+ 25 Attack       Attack/Message Suppression (MS)/AS2      LIED10        0    700    1801       SI       train
+ 26 Attack       Attack/Message Suppression (MS)/AS2      LIED12        0    700    1801       SI       train
+ 27 Attack       Attack/Message Suppression (MS)/AS3      LIED10        0    700    1801       SI       train
+ 28 Attack       Attack/Message Suppression (MS)/AS3      LIED12        0    700    1801       SI       train
+ 29 Attack       Attack/Message Suppression (MS)/AS4      LIED10        0    700    1801       SI  VALIDACION
+----------------------------------------------------------------------------------------------------------------------------
+    Normal      :  8 muestras
+    Disturbance : 12 muestras
+    Attack      :  9 muestras
+  Ventanas Attack que contienen diferencias verificadas: 9
+  TOTAL: 29 (paper reporta 29; diferencia=+0)
+============================================================================================================================
+
+! PROTOCOLO DEL PAPER: split aleatorio con fuga entre escenarios.
+  train=23, validación=6, escenarios compartidos=4
+  Este resultado reproduce el paper; NO estima generalización.
+
+
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 3s/step - accuracy: 0.5333 - loss: 1.1152
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m4s[0m 4s/step - accuracy: 0.5333 - loss: 1.1152 - val_accuracy: 0.5000 - val_loss: 1.0835
+
+============================================================
+RESULTADOS DE VALIDACIÓN
+============================================================
+
+                    Predicted
+                 N    D    A
+  Actual N       1    0    1    (Normal)
+  Actual D       2    0    0    (Disturbance)
+  Actual A       0    0    2    (Attack)
+
+Clase           Precision   Recall       F1  Support
+Normal             0.3333   0.5000   0.4000        2
+Disturbance        0.0000   0.0000   0.0000        2
+Attack             0.6667   1.0000   0.8000        2
+macro avg          0.3333   0.5000   0.4000        6
+weighted avg       0.3333   0.5000   0.4000        6
+
+Accuracy: 0.5000  (6 ventanas)
+
+Detalle por ventana de validación:
+  [OK ] Attack/Data Manipulation (DM)/AS1 LIED10    start=0     real=Attack       pred=Attack
+  [OK ] Attack/Message Suppression (MS)/AS4 LIED10    start=0     real=Attack       pred=Attack
+  [ERR] Disturbance/Busbar Protection/BusbarProtection LIED10    start=0     real=Disturbance  pred=Normal
+  [ERR] Disturbance/Under frequency/UnderFrequency LIED10    start=0     real=Disturbance  pred=Normal
+  [ERR] Normal/No_Variable_Loading/Normal LIED22    start=0     real=Normal       pred=Attack
+  [OK ] Normal/Variable_Loading/VariableLoad LIED10    start=0     real=Normal       pred=Normal
+============================================================
+
+Modelo: C:\Users\jaime\Desktop\TESIS_IELE\code\models\exp_paper29_oversample_seed42_start0_e6debd95a3
+Resultados: C:\Users\jaime\Desktop\TESIS_IELE\code\results\exp_paper29_oversample_seed42_start0_e6debd95a3

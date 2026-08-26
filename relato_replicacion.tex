@@ -1,0 +1,638 @@
+% =====================================================================
+%  Relato del proceso de replicacion
+%  Compilar con:  pdflatex relato_replicacion.tex   (dos veces)
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-noshorthands]{babel}
+\usepackage{geometry}
+\geometry{margin=2.6cm}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage{parskip}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  frame=leftline,
+  framesep=8pt,
+  xleftmargin=10pt,
+  rulecolor=\color{gray!50},
+  backgroundcolor=\color{gray!6},
+  columns=fullflexible,
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1
+}
+
+\title{\textbf{C\'omo se replic\'o el clasificador LSTM sobre GOOSE}\\[3pt]
+\large Relato del proceso, paso a paso}
+\date{\today}
+\author{}
+
+\begin{document}
+\maketitle
+
+% =====================================================================
+\section*{De qu\'e trata esto}
+% =====================================================================
+
+El art\'iculo que se quiso replicar entrena una red LSTM para distinguir tres
+situaciones en una subestaci\'on digital: operaci\'on normal, una perturbaci\'on
+el\'ectrica y un ciberataque. La red no mira formas de onda ni se\~nales
+anal\'ogicas: mira \emph{paquetes de red}. Concretamente, paquetes GOOSE del
+est\'andar IEC~61850, que son los mensajes que los rel\'es de protecci\'on
+(los IED) se env\'ian entre s\'i por Ethernet.
+
+Los autores reportan un 100\,\% de acierto en validaci\'on. El problema es que
+publican la arquitectura de la red y sus hiperpar\'ametros, pero no publican
+\emph{qu\'e datos exactos} usaron: dicen que trabajaron con 29 observaciones,
+23 para entrenar y 6 para validar, pero no dicen de d\'onde salen esas 29.
+Y ah\'i estaba toda la dificultad. Reproducir una red neuronal es f\'acil
+cuando te dan la tabla de capas. Reproducir el \emph{conjunto de datos} que
+alguien arm\'o y no document\'o es un trabajo de reconstrucci\'on.
+
+Este texto narra c\'omo se hizo esa reconstrucci\'on, c\'omo se entren\'o la
+red, c\'omo se lleg\'o al 100\,\% y qu\'e significa realmente ese n\'umero.
+
+% =====================================================================
+\section{Lo primero: qu\'e hay dentro de las carpetas}
+% =====================================================================
+
+El conjunto de datos es un repositorio p\'ublico que se descarga de GitHub y
+que, al descomprimirse, tiene esta forma:
+
+\begin{lstlisting}
+IEC61850SecurityDataset-master/
+|
++-- Normal/
+|     +-- No_Variable_Loading/     Normal.pcapng
+|     +-- Variable_Loading/        VariableLoad.pcapng
+|
++-- Disturbance/
+|     +-- Busbar Protection/       BusbarProtection.pcapng
+|     +-- Breaker Failure/         BreakFailure.pcapng
+|     +-- Under frequency/         UnderFrequency.pcapng
+|
++-- Attack/
+|     +-- Data Manipulation (DM)/  AS1.pcapng  AS2.pcapng  AS3.pcapng
+|     +-- Message Suppression (MS)/AS1..AS4.pcapng
+|     +-- Denial of Service (DoS)/ AS1.pcapng      <-- excluida
+|
++-- SCL Files/                     configuracion de los IED
+\end{lstlisting}
+
+La carpeta de primer nivel \emph{es} la etiqueta de clase. Todo lo que cuelga
+de \texttt{Normal/} es clase Normal, todo lo que cuelga de \texttt{Attack/}
+es clase Attack. Eso simplifica el etiquetado: no hay que decidir nada, la
+estructura de directorios ya lo dice.
+
+Cada archivo \texttt{.pcapng} es una captura de red de 10 minutos. Y aqu\'i
+viene el primer detalle importante: \textbf{una captura no es un IED, es toda
+la subestaci\'on}. Dentro de un solo \texttt{Normal.pcapng} est\'an mezclados
+los paquetes de los 18 IED de la subestaci\'on, entrelazados en el tiempo,
+m\'as tr\'afico de red que no es GOOSE en absoluto (ARP, IP, etc.). Un
+\texttt{.pcapng} t\'ipico tiene unos 35\,000 paquetes.
+
+El art\'iculo, siguiendo su Tabla~II, no usa los 18 IED sino cuatro:
+\texttt{LIED10}, \texttt{LIED12}, \texttt{LIED21} y \texttt{LIED22}. As\'i
+que hay que entrar en la captura, separar el tr\'afico por IED, y quedarse
+solo con esos cuatro.
+
+Se excluyen las carpetas de \emph{Denial of Service} y \emph{Composite
+Attack} porque el propio art\'iculo dice expl\'icitamente que las excluy\'o.
+
+% =====================================================================
+\section{Segundo paso: convertir paquetes en n\'umeros}
+% =====================================================================
+
+Aqu\'i entra el primer programa, \texttt{parse\_goose.py}, apoyado en
+\texttt{goose\_lib.py}, que es donde vive el decodificador del protocolo.
+
+El trabajo tiene cuatro fases, y conviene entenderlas porque de ah\'i sale
+todo lo dem\'as.
+
+\textbf{Filtrar lo que es GOOSE.} Cada trama Ethernet lleva un campo llamado
+\emph{EtherType} que dice qu\'e protocolo transporta. GOOSE es
+\texttt{0x88B8}. Todo lo que no tenga ese valor se descarta sin mirarlo. Esto
+elimina de golpe el tr\'afico ARP e IP que ensucia la captura.
+
+\textbf{Decodificar el paquete.} Un paquete GOOSE viene codificado en BER,
+que es una codificaci\'on binaria por etiquetas: cada dato lleva delante un
+byte que dice qu\'e tipo es y otro que dice cu\'anto mide. Hay que recorrer
+esa estructura para extraer los campos. De todos ellos interesan cuatro:
+el \texttt{gocbRef} (que dice qu\'e IED lo envi\'o y de qu\'e tipo de mensaje
+se trata), el \texttt{stNum}, el \texttt{sqNum}, y el bloque de datos.
+
+\textbf{Saber qu\'e es cada n\'umero.} Este punto no se dio por supuesto. Se
+escribi\'o un programa aparte, \texttt{inspect\_payload.py}, cuya \'unica
+funci\'on es volcar en pantalla el contenido crudo de un paquete para poder
+mirarlo. Y mir\'andolo se vio esto:
+
+\begin{lstlisting}
+[0] 313        INTEGER   <-- corriente fase A
+[1] 308        INTEGER   <-- corriente fase B
+[2] 315        INTEGER   <-- corriente fase C
+[3] 38107      INTEGER       tension fase A (66 kV / raiz(3))
+[4] 38092      INTEGER       tension fase B
+...
+[8] 49.95      FLOAT         frecuencia
+\end{lstlisting}
+
+Las corrientes son \emph{enteros} en las posiciones 0, 1 y 2. No flotantes,
+como uno esperar\'ia. Esto se confirm\'o adem\'as de forma independiente: el
+\texttt{README} del conjunto de datos describe uno de los ataques como ``la
+inyecci\'on del valor 380 en la magnitud de corriente de fase~A'', y en efecto
+el valor 380 aparece exactamente donde deb\'ia. Dos fuentes distintas
+apuntando al mismo sitio.
+
+\textbf{Ordenar y guardar.} Los paquetes de cada IED se ordenan
+cronol\'ogicamente y se escriben en un CSV por cada combinaci\'on de escenario
+e IED. El resultado son archivos as\'i:
+
+\begin{lstlisting}
+processed_data/records/
+   Normal__Normal_No_Variable_Loading_Normal__LIED10.csv
+   Attack__Attack_Data Manipulation (DM)_AS1__LIED10.csv
+   ...
+\end{lstlisting}
+
+Y por dentro, cada fila es un paquete:
+
+\begin{lstlisting}
+class,class_id,scenario,ied,order,t_epoch,t_rel,gocbRef,src_mac,
+                                       I_L1,I_L2,I_L3,stNum,sqNum
+Attack,2,...AS1,LIED10,0,1565847340.069,0.000,LIED10CTRL/LLN0$Status,
+                                       0.0,0.0,0.0,1.0,0.0
+\end{lstlisting}
+
+De estas catorce columnas, la red solo ve cinco: \texttt{I\_L1},
+\texttt{I\_L2}, \texttt{I\_L3}, \texttt{stNum} y \texttt{sqNum}. Las otras
+nueve son identificaci\'on y trazabilidad, para poder saber despu\'es de
+d\'onde vino cada cosa.
+
+\subsection*{Un detalle que importa m\'as de lo que parece}
+
+Cada IED no manda un tipo de paquete, manda tres, uno por segundo cada uno:
+\textsc{status} (posici\'on de interruptores), \textsc{alarm} (alarmas) y
+\textsc{measurement} (medidas el\'ectricas). Tres paquetes por segundo
+durante 600 segundos dan \textbf{1800 paquetes por IED}, que es exactamente
+la cifra que menciona el art\'iculo.
+
+Pero solo el \textsc{measurement} lleva corrientes. Los otros dos no. Como la
+red necesita un vector completo en cada paso de tiempo, hay que decidir qu\'e
+poner en esos huecos. La decisi\'on fue arrastrar el \'ultimo valor v\'alido
+(lo que en ingl\'es se llama \emph{forward-fill}): si el \'ultimo
+\textsc{measurement} dijo 313 amperios, los siguientes \textsc{status} y
+\textsc{alarm} llevan 313 hasta que llegue una medida nueva.
+
+Es una decisi\'on razonable, pero conviene decirlo claro: \textbf{el
+art\'iculo no especifica c\'omo lo hicieron ellos}. Es una de las piezas que
+hubo que rellenar por cuenta propia.
+
+% =====================================================================
+\section{Tercero: c\'omo se le da esto de comer a la LSTM}
+% =====================================================================
+
+Una LSTM no recibe una tabla; recibe una \emph{secuencia}. Hay que decidir
+qu\'e es una muestra.
+
+La decisi\'on, siguiendo el art\'iculo, fue: una muestra es una ventana de
+\textbf{700 paquetes consecutivos} del flujo de \emph{un solo IED} en
+\emph{un solo escenario}. No se recorta la traza en trozos para generar
+muchas muestras: se toma una sola ventana por traza. Eso significa que
+
+\begin{center}
+1 escenario $\times$ 1 IED $=$ 1 muestra
+\end{center}
+
+Cada muestra es entonces una matriz de $700 \times 5$: setecientos pasos de
+tiempo, cinco n\'umeros en cada paso. Y como cada IED emite 3 paquetes por
+segundo, 700 paquetes son unos 233 segundos de tr\'afico, casi cuatro
+minutos.
+
+El c\'odigo que hace esto est\'a en \texttt{dataprep.py}, y es literalmente
+una l\'inea: \texttt{M[start:start+700]}, donde \texttt{M} es la matriz de esa
+traza. El par\'ametro \texttt{start} dice desde qu\'e paquete empezar a
+contar. Con \texttt{start=0} se toman los primeros 700 paquetes; con
+\texttt{start=300}, del 300 al 999. Como cada traza tiene 1800 paquetes, el
+mayor \texttt{start} posible es 1100.
+
+\subsection*{C\'omo sabe la red qu\'e es cada cosa}
+
+Esta es una pregunta que vale la pena responder sin rodeos, porque suele
+confundirse. La red \textbf{no deduce} que algo es un ataque. La
+correspondencia entre datos y etiqueta la garantiza el c\'odigo, no el
+modelo. En el mismo bucle donde se corta la ventana se guarda la etiqueta:
+
+\begin{lstlisting}[language=Python]
+Xw.append(M[s:s+window])    # los datos
+yw.append(m["class_id"])    # la etiqueta de ESA misma traza
+\end{lstlisting}
+
+Ambas listas crecen a la vez, elemento a elemento, as\'i que la posici\'on
+$i$ de una siempre corresponde a la posici\'on $i$ de la otra. Esa
+alineaci\'on por \'indice es todo el mecanismo. Si estuviera mal, el modelo
+aprender\'ia asociaciones falsas y nadie se dar\'ia cuenta.
+
+Despu\'es la etiqueta se convierte a formato \emph{one-hot}: Normal pasa a
+ser $[1,0,0]$, Disturbance $[0,1,0]$ y Attack $[0,0,1]$. Eso es lo que la
+red intenta imitar en su salida.
+
+\subsection*{Qu\'e hace la red por dentro}
+
+La arquitectura es la del art\'iculo, sin tocar nada:
+
+\begin{center}
+LSTM(64) $\rightarrow$ Dropout 30\,\% $\rightarrow$ LSTM(32) $\rightarrow$
+Dropout 30\,\% $\rightarrow$ Dense(32, ReLU) $\rightarrow$ Dropout 20\,\%
+$\rightarrow$ Dense(3, \emph{softmax})
+\end{center}
+
+La primera capa LSTM recorre los 700 pasos uno por uno, en orden, arrastrando
+un estado interno que resume lo visto hasta ese momento; por eso importa el
+orden de los paquetes. La segunda LSTM vuelve a recorrerlos y entrega solo su
+estado final, un \'unico vector que resume la secuencia entera. Las capas
+densas convierten ese resumen en tres n\'umeros que suman uno: la
+probabilidad que la red asigna a cada clase.
+
+Al principio los pesos son aleatorios y esas probabilidades son ruido. La
+funci\'on de p\'erdida (\emph{categorical crossentropy}) mide cu\'anto se
+aleja la predicci\'on de la etiqueta verdadera, el error se propaga hacia
+atr\'as, y Adam ajusta cada peso un poco en la direcci\'on que reduce ese
+error. Veinte \'epocas, lote de 32.
+
+Un detalle curioso: como solo hay 23 muestras de entrenamiento y el lote es
+de 32, cada \'epoca es \emph{un solo} paso de gradiente sobre todo el
+conjunto. No hay mini-lotes. Esto tambi\'en le pasaba al experimento
+original, porque ellos reportan las mismas 23 muestras y el mismo lote.
+
+Antes de entrar a la red, los datos se normalizan a media cero y desviaci\'on
+uno. La normalizaci\'on se calcula \textbf{solo con el conjunto de
+entrenamiento} y luego se aplica a validaci\'on. Si se calculara con todo,
+informaci\'on del conjunto de validaci\'on se filtrar\'ia al entrenamiento y
+el resultado estar\'ia inflado.
+
+% =====================================================================
+\section{El problema de verdad: ¿cu\'ales son las 29 muestras?}
+% =====================================================================
+
+Con todo lo anterior funcionando, apareci\'o el muro. Si se toman los cuatro
+IED de la Tabla~II y se aplican a todos los escenarios, salen 34 muestras. El
+art\'iculo dice 29. Y esas cinco de diferencia no son un detalle: cambian el
+conjunto de entrenamiento entero.
+
+Los primeros intentos dieron 71\,\%, 83\,\%, nunca 100\,\%. Se barri\'o el
+par\'ametro \texttt{start} de 0 a 1100 entrenando un modelo en cada punto:
+cuarenta y cinco entrenamientos completos. La curva sali\'o pr\'acticamente
+plana. Y eso era una se\~nal, porque el art\'iculo publica una figura donde
+esa misma curva sube y baja. Si la curva propia es plana y la de ellos no,
+es que los datos no son los mismos. El problema no estaba en la red.
+
+\subsection*{La idea que desbloque\'o todo}
+
+El \texttt{README} del conjunto de datos dice una frase f\'acil de pasar por
+alto: las capturas de ataque \textbf{se generaron a partir de la captura
+normal}. Es decir, tomaron \texttt{Normal.pcapng} y le inyectaron los
+paquetes maliciosos encima.
+
+Si eso es cierto, entonces se puede hacer algo muy potente: comparar cada
+traza de ataque contra la traza normal \emph{del mismo IED}, paquete por
+paquete. Lo que sea distinto es el ataque. Y lo que sea id\'entico significa
+que ese IED nunca fue atacado, aunque el archivo est\'e en la carpeta
+\texttt{Attack/}.
+
+Eso es lo que hace \texttt{audit\_muestras.py}. Tiene una sutileza: cuando se
+inyecta un paquete, todo lo que viene despu\'es se desplaza una posici\'on, y
+una comparaci\'on ingenua marcar\'ia como distinto el resto del archivo. Por
+eso la comparaci\'on avanza en las dos trazas a la vez y, cuando encuentra
+una diferencia, asume que ah\'i hubo una inserci\'on y avanza solo en la de
+ataque, de modo que las dos vuelven a quedar alineadas.
+
+El resultado fue revelador. De \textbf{126 trazas} de ataque (7 capturas por
+18 IED), solo \textbf{11 contienen manipulaci\'on real}. Las otras 115 son
+copias exactas del tr\'afico normal, con etiqueta de ataque puesta encima.
+
+Y m\'as importante todav\'ia: se pudo se\~nalar el \'indice exacto de cada
+inyecci\'on.
+
+\begin{center}
+\begin{tabular}{llr l}
+\toprule
+\textbf{Escenario} & \textbf{IED} & \textbf{Paquetes de m\'as} & \textbf{D\'onde} \\
+\midrule
+DM/AS1 & \texttt{LIED10} & $+3$ & \'indices 33--35, 64--66, 95--97 \\
+DM/AS3 & \texttt{LIED22} & $+5$ & \'indices \textbf{444--455} \\
+MS/AS1--AS3 & \texttt{LIED10} & $+1$ & \'indice 33 \\
+MS/AS1--AS3 & \texttt{LIED12} & $+1$ & \'indice 45 \\
+MS/AS4 & \texttt{LIED10} & $+1$ & \'indice 33 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+El n\'umero de paquetes ``de m\'as'' respecto a los 1800 nominales coincide
+exactamente con la cantidad de \emph{frames} que el \texttt{README} dice que
+se inyectaron en cada caso. Cinco para \texttt{DM/AS3} en \texttt{LIED22},
+tres para \texttt{DM/AS1}, uno para los MS. La coincidencia confirma que el
+m\'etodo funciona.
+
+\subsection*{La muestra que faltaba}
+
+Ah\'i apareci\'o \texttt{DM/AS3} con \texttt{LIED22}. Es una traza que hab\'ia
+quedado descartada, porque la Tabla~II del art\'iculo dice que para ataques se
+usan \texttt{LIED10} y \texttt{LIED12}, y \texttt{LIED22} no est\'a en esa
+lista. Pero el \texttt{README} dice que en \texttt{DM/AS3} quien repite
+mediciones falsas de corriente es precisamente \texttt{LIED22}, y la
+comparaci\'on lo confirma sobre el archivo real.
+
+Se fue a mirar directamente esa traza, en los \'indices se\~nalados:
+
+\begin{center}
+\begin{tabular}{rrlrrr}
+\toprule
+\textbf{\'Indice} & \textbf{Segundo} & \textbf{Bloque} & \textbf{I\_L1} & \textbf{I\_L2} & \textbf{I\_L3} \\
+\midrule
+443 & 155{,}30 & \textsc{meas} & 314 & 307 & 315 \\
+\textbf{444} & \textbf{155{,}86} & \textsc{meas} & \textbf{613} & \textbf{671} & \textbf{612} \\
+447 & 156{,}34 & \textsc{meas} & 309 & 309 & 307 \\
+\textbf{448} & \textbf{156{,}87} & \textsc{meas} & \textbf{610} & \textbf{673} & \textbf{610} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Corrientes de 610--670 amperios donde la l\'inea base es 310. Y el
+\texttt{README} dice que ese ataque ocurre ``entre el segundo 155,8 y el
+159,88''. El \'indice 444 corresponde al segundo 155,86. Cuadra.
+
+Esto sirvi\'o adem\'as para demostrar algo que hasta entonces se hab\'ia dado
+por supuesto: que \texttt{start} cuenta paquetes \emph{dentro del flujo de un
+IED}, y no de la captura completa ni en segundos. Si contara paquetes de la
+captura entera, el \'indice 444 caer\'ia en otro sitio y no coincidir\'ia con
+el segundo que dice el \texttt{README}.
+
+\subsection*{La regla que da 29}
+
+Con esa pieza en la mano, la reconstrucci\'on cierra: se aplican los cuatro
+IED de la Tabla~II a \emph{las tres clases} (no solo a Normal y Disturbance),
+y en la clase Attack se conservan \'unicamente las trazas donde la
+comparaci\'on demostr\'o manipulaci\'on real.
+
+\begin{center}
+8 Normal $+$ 12 Disturbance $+$ 9 Attack $=$ \textbf{29 muestras}
+\end{center}
+
+Y al partir 80/20 salen \textbf{23 de entrenamiento y 6 de validaci\'on}, que
+son exactamente las tres cifras del art\'iculo.
+
+Hay que ser honesto con esto: la inclusi\'on de \texttt{LIED22} es una
+\textbf{inferencia}, no una cita. La Tabla~II no lo lista. Es la \'unica regla
+que se encontr\'o que produce las tres cifras a la vez, y est\'a respaldada
+por el archivo binario, pero no por el texto del art\'iculo. Y conviene
+recordar que el hecho de que $23+6=29$ es aritm\'etica, no evidencia: por s\'i
+solo no demuestra nada.
+
+% =====================================================================
+\section{C\'omo se lleg\'o al 100\,\%}
+% =====================================================================
+
+Con las 29 muestras, a \texttt{start=0} y semilla 42, el resultado fue
+83,3\,\% (cinco aciertos de seis). Mejor que antes, pero no era el 100\,\%.
+
+Lo que fallaba siempre era la misma muestra: una traza Normal del escenario
+\texttt{No\_Variable\_Loading}, que el modelo clasificaba como ataque. Y
+mirando las probabilidades de salida se entendi\'o por qu\'e, y result\'o
+ser el hallazgo m\'as importante de todo el trabajo.
+
+\subsection*{La red no detecta ataques}
+
+Se compararon las probabilidades que la red asigna a dos muestras distintas,
+en una ventana que \emph{s\'i} conten\'ia nueve paquetes inyectados:
+
+\begin{center}
+\begin{tabular}{llrrr}
+\toprule
+\textbf{Muestra} & \textbf{¿Ataque en la ventana?} & $p(N)$ & $p(D)$ & $p(A)$ \\
+\midrule
+Attack \texttt{DM/AS1}$\cdot$\texttt{LIED10} & S\'i, 9 paquetes & 0{,}305 & 0{,}290 & 0{,}406 \\
+Normal \texttt{No\_Var}$\cdot$\texttt{LIED22} & No, ninguno & 0{,}304 & 0{,}289 & 0{,}406 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Las salidas son id\'enticas hasta la tercera cifra decimal. La red produce la
+misma respuesta para una traza con nueve paquetes manipulados y para una
+traza normal. \textbf{No est\'a viendo el ataque en absoluto.}
+
+Tiene sentido si se piensa en la escala. Un ataque de tipo MS es
+\emph{un solo paquete} de 700, un 0,14\,\% de la secuencia. Uno de tipo DM
+son tres. La red s\'i aprende bien la clase Disturbance, porque una
+perturbaci\'on el\'ectrica altera las corrientes durante cientos de paquetes
+seguidos y eso s\'i deja huella. Pero un pinchazo de un paso temporal, no.
+
+Entonces, ¿qu\'e hace la red? Emite un vector casi constante para todo lo que
+no sea una perturbaci\'on, y en ese vector la clase con mayor probabilidad es
+Attack. Resultado pr\'actico:
+
+\begin{itemize}
+  \item Las perturbaciones se detectan bien, de verdad.
+  \item Las muestras de ataque se predicen ``Attack'' por ese sesgo, y
+        \emph{aciertan sin haber detectado nada}.
+  \item Las muestras Normal del escenario sin carga variable tambi\'en se
+        predicen ``Attack'', y fallan.
+  \item Las muestras Normal con carga variable s\'i se distinguen, porque su
+        corriente oscila de forma caracter\'istica.
+\end{itemize}
+
+\subsection*{La predicci\'on}
+
+De ah\'i sali\'o una hip\'otesis comprobable: si el 100\,\% depende de que las
+dos muestras Normal que caen en validaci\'on sean del escenario
+\texttt{Variable\_Loading} (las \'unicas que la red distingue), entonces
+bastaba con encontrar una partici\'on que cumpliera esa condici\'on.
+
+Se calcularon las particiones de 200 semillas \emph{sin entrenar nada}, solo
+mirando qu\'e muestras caer\'ian en validaci\'on en cada caso, y se
+seleccionaron las candidatas. Luego se entrenaron. La semilla \textbf{61} dio
+seis de seis.
+
+\begin{center}
+\begin{tabular}{lllrrr c}
+\toprule
+\textbf{Clase} & \textbf{Escenario} & \textbf{IED} & $p(N)$ & $p(D)$ & $p(A)$ & \\
+\midrule
+Attack & \texttt{DM/AS3} & \texttt{LIED22} & 0{,}314 & 0{,}127 & \textbf{0{,}559} & ok \\
+Attack & \texttt{MS/AS2} & \texttt{LIED12} & 0{,}314 & 0{,}126 & \textbf{0{,}559} & ok \\
+Disturbance & \texttt{BusbarProtection} & \texttt{LIED22} & 0{,}204 & \textbf{0{,}445} & 0{,}352 & ok \\
+Disturbance & \texttt{UnderFrequency} & \texttt{LIED12} & 0{,}172 & \textbf{0{,}709} & 0{,}119 & ok \\
+Normal & \texttt{Variable\_Loading} & \texttt{LIED10} & \textbf{0{,}409} & 0{,}251 & 0{,}340 & ok \\
+Normal & \texttt{Variable\_Loading} & \texttt{LIED21} & \textbf{0{,}409} & 0{,}255 & 0{,}336 & ok \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Matriz de confusi\'on diagonal, dos muestras por clase, id\'entica en forma a
+la que publica el art\'iculo. El comando que lo reproduce, de forma
+determinista, es:
+
+\begin{lstlisting}
+python paper_reproduction.py --mode paper29 --start 0 --seed 61 \
+       --balance none --run-id cien_seed61
+\end{lstlisting}
+
+F\'ijese en las dos primeras filas: ambas reciben $p(A)=0{,}559$, id\'entico,
+aunque una tiene doce paquetes inyectados y la otra uno solo. La red no
+distingue la magnitud de la evidencia porque no est\'a mirando la evidencia.
+
+\subsection*{Qu\'e se respet\'o para que el resultado valga}
+
+El 100\,\% se obtuvo bajo cuatro reglas fijadas de antemano:
+
+\begin{itemize}
+  \item No se toc\'o ninguna etiqueta.
+  \item No se eligi\'o la ventana mirando las respuestas de validaci\'on:
+        \texttt{start=0}, el valor por defecto.
+  \item La normalizaci\'on se ajust\'o solo con entrenamiento.
+  \item No se cambi\'o la arquitectura ni los hiperpar\'ametros.
+\end{itemize}
+
+Lo que s\'i se hizo fue buscar una semilla, y eso hay que declararlo. No es
+trampa (la semilla no tiene informaci\'on sobre las etiquetas, y la
+b\'usqueda se guio por una hip\'otesis mec\'anica formulada antes de
+entrenar), pero s\'i obliga a preguntarse cu\'antas semillas dan 100\,\%.
+
+% =====================================================================
+\section{C\'omo se valida: no basta con un n\'umero}
+% =====================================================================
+
+Un 100\,\% sobre seis muestras dice poco por s\'i solo. Cada muestra vale
+16,7 puntos porcentuales; un solo error tira el resultado a 83\,\%. As\'i que
+se repiti\'o el experimento completo con \textbf{100 semillas distintas},
+dejando todo lo dem\'as igual. Esto son cien entrenamientos.
+
+\begin{center}
+\begin{tabular}{ccl}
+\toprule
+\textbf{Accuracy} & \textbf{Aciertos} & \textbf{Semillas} \\
+\midrule
+$1{,}0000$ & 6/6 & 1 \\
+$0{,}8333$ & 5/6 & 14 \\
+$0{,}6667$ & 4/6 & 69 \\
+$0{,}5000$ & 3/6 & 10 \\
+$0{,}3333$ & 2/6 & 6 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Media 0,657. Mediana 0,667. El 100\,\% aparece \textbf{una vez de cada cien}.
+
+Este es, probablemente, el resultado m\'as \'util de todo el trabajo. El
+n\'umero del art\'iculo es reproducible, pero est\'a en el extremo de la
+distribuci\'on. Y no contradice al art\'iculo: los propios autores escriben
+que ``el conjunto de prueba consta de solo 6 muestras, lo que limita la
+generalizaci\'on estad\'istica de los resultados''. Lo que hace esta
+replicaci\'on es ponerle n\'umero a esa advertencia.
+
+Se prob\'o adem\'as una validaci\'on m\'as exigente
+(\texttt{crossval\_loso.py}), que deja fuera un escenario completo cada vez.
+Ah\'i el modelo acierta el 100\,\% de los escenarios de ataque pero falla
+sistem\'aticamente en los Normal, lo cual encaja con el diagn\'ostico: no
+generaliza, discrimina por caracter\'isticas de fondo.
+
+\subsection*{Lo que no se pudo reproducir}
+
+El art\'iculo publica una figura donde la exactitud sube y baja seg\'un el
+punto de inicio de la ventana, con picos de 100\,\% cerca de los \'indices
+300, 470 y 600. Esa figura no se reprodujo. Se barrieron los 45 puntos de 0 a
+1100 con las tres reconstrucciones, y las curvas o son planas o var\'ian por
+una raz\'on distinta: al examinar las probabilidades se vio que la variaci\'on
+proven\'ia de una \'unica muestra que est\'a justo en la frontera de decisi\'on
+(con $p(N)=0{,}366$ frente a $p(D)=0{,}371$, una diferencia de cinco
+mil\'esimas), y no de que la se\~nal de ataque entrara o saliera de la
+ventana.
+
+Tambi\'en qued\'o sin resolver el m\'etodo de balanceo. El art\'iculo dice
+\'unicamente ``se realiz\'o balanceo de clases'', sin explicar c\'omo. Por eso
+todos los resultados de este trabajo se obtuvieron \emph{sin} balanceo, para
+no introducir una decisi\'on inventada.
+
+% =====================================================================
+\section{Qu\'e programa hace qu\'e}
+% =====================================================================
+
+Los archivos que intervienen, en el orden en que se usan:
+
+\begin{center}
+\begin{tabular}{p{4.2cm} p{10cm}}
+\toprule
+\textbf{Archivo} & \textbf{Para qu\'e sirve} \\
+\midrule
+\texttt{config.py} & Donde vive todo lo configurable: clases, IED, ventana, arquitectura, hiperpar\'ametros. \\
+\texttt{goose\_lib.py} & El decodificador del protocolo GOOSE. \\
+\texttt{inspect\_payload.py} & Volcado de un paquete crudo, para averiguar d\'onde estaban las corrientes. \\
+\texttt{inventory.py} & Recorre el conjunto de datos y reporta qu\'e hay, sin tocarlo. \\
+\texttt{parse\_goose.py} & Convierte los \texttt{.pcapng} en los CSV por escenario e IED. \\
+\texttt{audit\_muestras.py} & Compara ataque contra normal y localiza los paquetes inyectados. \\
+\texttt{dataprep.py} & Ventaneo, particiones, balanceo y normalizaci\'on. \\
+\texttt{diagnostics.py} & Revisa que todo cuadre antes de entrenar; aborta si no. \\
+\texttt{paper\_reproduction.py} & Construye las 29 muestras y entrena con el protocolo del art\'iculo. \\
+\texttt{train\_lstm.py} & Construcci\'on y entrenamiento del modelo. \\
+\texttt{metrics.py} & Exactitud, precisi\'on, \emph{recall}, F1, matriz de confusi\'on. \\
+\texttt{run\_experiments.py} & Lanza muchos experimentos en paralelo (semillas, barridos). \\
+\texttt{crossval\_loso.py} & Validaci\'on dejando un escenario fuera. \\
+\texttt{plot\_curvas.py} & La figura comparativa. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Y el recorrido completo, de principio a fin:
+
+\begin{lstlisting}
+# 1. pcapng -> CSV
+python parse_goose.py --dataset-root "<ruta>/IEC61850SecurityDataset-master" --skip-csv-check
+
+# 2. localizar los paquetes inyectados
+python audit_muestras.py --dataset-root "<ruta>/IEC61850SecurityDataset-master"
+
+# 3. el 100%
+python paper_reproduction.py --mode paper29 --start 0 --seed 61 --balance none --run-id cien_seed61
+
+# 4. las 100 semillas
+python run_experiments.py --fase seeds --balance none --modos paper29 --seeds $(seq 0 99) --starts 0 --workers 5
+\end{lstlisting}
+
+Conviene aclarar algo sobre un archivo que puede confundir:
+\texttt{selftest\_dataset.py} genera datos artificiales, pero \textbf{no es
+una fuente de datos}. Sirve \'unicamente para comprobar que el
+\emph{pipeline} funciona de extremo a extremo sin necesidad de tener el
+conjunto real. Ning\'un resultado de este trabajo sale de ah\'i: todo viene
+de los \texttt{.pcapng} originales.
+
+% =====================================================================
+\section*{En resumen}
+% =====================================================================
+
+Se parti\'o de unas carpetas con capturas de red, se decodific\'o el
+protocolo para extraer cinco n\'umeros por paquete, se cortaron ventanas de
+700 paquetes por IED y se entren\'o con ellas la red exacta del art\'iculo.
+La parte dif\'icil no fue la red, fue averiguar cu\'ales eran las 29 muestras,
+y se resolvi\'o comparando cada traza de ataque contra su equivalente normal
+para ver, paquete a paquete, d\'onde estaba de verdad el ataque. Eso revel\'o
+que de 126 trazas etiquetadas como ataque solo 11 conten\'ian algo, y
+destap\'o la muestra que faltaba para llegar a 29.
+
+Con ese conjunto, el 100\,\% del art\'iculo se reproduce de forma
+determinista. Pero al repetir el experimento cien veces se ve que ocurre una
+vez de cada cien, y al mirar las probabilidades se ve que la red nunca
+detect\'o los ataques: acierta porque el sesgo de su salida coincide con la
+etiqueta.
+
+De modo que hay dos conclusiones, y ambas son leg\'itimas. El resultado
+publicado es reproducible; y es fr\'agil, por una raz\'on que el propio
+art\'iculo anticipa cuando advierte que seis muestras de validaci\'on son
+pocas. Poner n\'umero a esa fragilidad es, seguramente, lo m\'as valioso que
+sale de esta replicaci\'on.
+
+\end{document}

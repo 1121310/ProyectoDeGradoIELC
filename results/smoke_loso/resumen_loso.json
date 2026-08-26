@@ -1,0 +1,90 @@
+{
+  "window": 700,
+  "start": 0,
+  "stride": 0,
+  "repeats": 1,
+  "epochs": 1,
+  "batch_size": 32,
+  "learning_rate": 0.001,
+  "seed": 42,
+  "balance": "none",
+  "manifest_sha256": "8d949c0e828a375a745c1a73820295970dba9b88c84040f8f4ffd3193c38ce04",
+  "code_sha256": "4f282ad97abee4375b0073b9ae8be7606ec020fd3125e807854846b8f185a4f2",
+  "accuracy_agregado": 0.5833333333333334,
+  "accuracy_media_por_fold": 0.5833333333333334,
+  "accuracy_std_por_fold": 0.4930066485916347,
+  "folds": [
+    {
+      "escenario": "Attack/Data Manipulation (DM)/AS1",
+      "clase": "Attack",
+      "n_ventanas": 4,
+      "accuracy": 1.0
+    },
+    {
+      "escenario": "Attack/Data Manipulation (DM)/AS2",
+      "clase": "Attack",
+      "n_ventanas": 4,
+      "accuracy": 1.0
+    },
+    {
+      "escenario": "Attack/Data Manipulation (DM)/AS3",
+      "clase": "Attack",
+      "n_ventanas": 4,
+      "accuracy": 1.0
+    },
+    {
+      "escenario": "Attack/Message Suppression (MS)/AS1",
+      "clase": "Attack",
+      "n_ventanas": 4,
+      "accuracy": 1.0
+    },
+    {
+      "escenario": "Attack/Message Suppression (MS)/AS2",
+      "clase": "Attack",
+      "n_ventanas": 4,
+      "accuracy": 1.0
+    },
+    {
+      "escenario": "Attack/Message Suppression (MS)/AS3",
+      "clase": "Attack",
+      "n_ventanas": 4,
+      "accuracy": 1.0
+    },
+    {
+      "escenario": "Attack/Message Suppression (MS)/AS4",
+      "clase": "Attack",
+      "n_ventanas": 4,
+      "accuracy": 1.0
+    },
+    {
+      "escenario": "Disturbance/Breaker Failure/BreakFailure",
+      "clase": "Disturbance",
+      "n_ventanas": 4,
+      "accuracy": 0.0
+    },
+    {
+      "escenario": "Disturbance/Busbar Protection/BusbarProtection",
+      "clase": "Disturbance",
+      "n_ventanas": 4,
+      "accuracy": 0.0
+    },
+    {
+      "escenario": "Disturbance/Under frequency/UnderFrequency",
+      "clase": "Disturbance",
+      "n_ventanas": 4,
+      "accuracy": 0.0
+    },
+    {
+      "escenario": "Normal/No_Variable_Loading/Normal",
+      "clase": "Normal",
+      "n_ventanas": 4,
+      "accuracy": 0.0
+    },
+    {
+      "escenario": "Normal/Variable_Loading/VariableLoad",
+      "clase": "Normal",
+      "n_ventanas": 4,
+      "accuracy": 0.0
+    }
+  ]
+}

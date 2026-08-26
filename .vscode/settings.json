@@ -1,0 +1,6 @@
+{
+  "python.terminal.activateEnvironment": true,
+  "python.analysis.extraPaths": ["."],
+  "terminal.integrated.cwd": "${workspaceFolder}",
+  "files.exclude": { "**/__pycache__": true }
+}

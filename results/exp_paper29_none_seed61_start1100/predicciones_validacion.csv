@@ -1,0 +1,7 @@
+scenario,ied,class,start,real,predicho,acierto
+Attack/Data Manipulation (DM)/AS3,LIED22,Attack,1100,Attack,Attack,True
+Attack/Message Suppression (MS)/AS2,LIED12,Attack,1100,Attack,Attack,True
+Disturbance/Busbar Protection/BusbarProtection,LIED22,Disturbance,1100,Disturbance,Disturbance,True
+Disturbance/Under frequency/UnderFrequency,LIED12,Disturbance,1100,Disturbance,Disturbance,True
+Normal/Variable_Loading/VariableLoad,LIED10,Normal,1100,Normal,Disturbance,False
+Normal/Variable_Loading/VariableLoad,LIED21,Normal,1100,Normal,Disturbance,False

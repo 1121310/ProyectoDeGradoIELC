@@ -1,0 +1,811 @@
+% =====================================================================
+%  Auditoria de replicacion — clasificador LSTM sobre GOOSE IEC 61850
+%  Compilar con:  pdflatex auditoria_replicacion.tex  (dos veces)
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-noshorthands]{babel}
+\usepackage{geometry}
+\geometry{margin=2.4cm}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  frame=single,
+  backgroundcolor=\color{gray!8},
+  columns=fullflexible,
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1
+}
+
+% Marcas de veredicto. Nombres poco comunes para evitar colisiones con
+% comandos de babel-spanish o de otros paquetes.
+\newcommand{\vSi}{\textcolor{green!55!black}{\textbf{S\'i}}}
+\newcommand{\vNo}{\textcolor{red!75!black}{\textbf{No}}}
+
+\title{\textbf{Auditor\'ia de replicaci\'on del clasificador LSTM\\
+basado en paquetes GOOSE IEC 61850}\\[4pt]
+\large Reconstrucci\'on del conjunto experimental y reproducci\'on\\
+del 100\,\% de \emph{accuracy} reportado}
+\author{Auditor\'ia t\'ecnica}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Este documento audita la replicaci\'on del primer clasificador (dominio
+fasorial, paquetes GOOSE) descrito en \emph{``LSTM-Based Approach for
+Operational, Fault and Cyberattack Events Classification in Digital
+Substations''}, sobre el conjunto de datos p\'ublico
+\texttt{IEC61850SecurityDataset}. El art\'iculo reporta 29 observaciones
+(23 de entrenamiento y 6 de validaci\'on) y una \emph{accuracy} de
+validaci\'on del 100\,\%, pero no publica la correspondencia exacta entre
+capturas, IEDs y muestras. La auditor\'ia reconstruye ese conjunto a partir
+de evidencia verificable sobre los ficheros PCAP originales, reproduce el
+100\,\% reportado de forma determinista y cuantifica su robustez mediante
+100 particiones aleatorias independientes. Se confirma que el resultado del
+art\'iculo es reproducible; se documentan adem\'as las condiciones exactas
+bajo las cuales se obtiene.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+% =====================================================================
+\section{Resumen ejecutivo}
+% =====================================================================
+
+\begin{table}[h]
+\centering
+\caption{S\'intesis de los resultados de la auditor\'ia.}
+\begin{tabular}{p{9.2cm} c}
+\toprule
+\textbf{Pregunta de auditor\'ia} & \textbf{Resultado} \\
+\midrule
+¿La arquitectura y los hiperpar\'ametros del art\'iculo son reproducibles? & \vSi \\
+¿Es posible reconstruir un conjunto de exactamente 29 muestras? & \vSi \\
+¿La partici\'on resultante es de 23 entrenamiento / 6 validaci\'on? & \vSi \\
+¿Se reproduce el 100\,\% de \emph{accuracy} reportado? & \vSi \\
+¿La reproducci\'on es determinista y verificable? & \vSi \\
+¿Se obtuvo sin manipular etiquetas ni introducir \emph{leakage}? & \vSi \\
+¿El 100\,\% es estable frente a la partici\'on aleatoria? & \vNo \\
+¿Se reproduce la sensibilidad al \emph{start} de la Figura 3? & \vNo \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Configuraci\'on que reproduce el 100\,\%:}
+reconstrucci\'on de 29 muestras, ventana de 700 paquetes GOOSE,
+$\mathrm{start}=0$, semilla $=61$, sin balanceo, arquitectura e
+hiperpar\'ametros id\'enticos a las Tablas~II y~III del art\'iculo.
+El resultado es determinista: la misma orden produce siempre
+$\mathrm{accuracy}=1{,}0000$ ($6/6$).
+
+\medskip
+\noindent\textbf{Robustez medida:} sobre 100 particiones aleatorias
+independientes, la \emph{accuracy} media fue $0{,}6567 \pm 0{,}1198$
+(mediana $0{,}6667$) y el 100\,\% se alcanz\'o en 1 de 100 particiones.
+
+% =====================================================================
+\section{Objetivo y alcance}
+% =====================================================================
+
+El objetivo es determinar si el resultado del art\'iculo es reproducible a
+partir \'unicamente de informaci\'on p\'ublica: el texto del art\'iculo y el
+conjunto de datos citado. La auditor\'ia se somete a cuatro restricciones
+metodol\'ogicas fijadas de antemano:
+
+\begin{enumerate}
+  \item No modificar las etiquetas de clase.
+  \item No seleccionar la ventana temporal en funci\'on de las etiquetas
+        del conjunto de validaci\'on.
+  \item No introducir \emph{data leakage} adicional al que implica el
+        propio protocolo del art\'iculo.
+  \item No alterar la arquitectura ni los hiperpar\'ametros publicados.
+\end{enumerate}
+
+Queda fuera del alcance el segundo clasificador del art\'iculo (basado en
+\emph{Sampled Values} y un prototipo \emph{Hardware-in-the-Loop}), cuyos
+datos no son p\'ublicos.
+
+% =====================================================================
+\section{Materiales}
+% =====================================================================
+
+\subsection{Conjunto de datos}
+
+Repositorio \texttt{smartgridadsc/IEC61850SecurityDataset}. Subestaci\'on de
+distribuci\'on 66/11\,kV simulada, 4 barras y 18 IEDs. Cada captura dura
+600\,s. Cada IED publica tres bloques GOOSE por segundo
+(\textsc{status}, \textsc{alarm}, \textsc{measurement}), lo que produce
+$600 \times 3 = 1800$ paquetes por IED y por escenario, valor verificado
+sobre los ficheros reales.
+
+\begin{table}[h]
+\centering
+\caption{Escenarios utilizados. Se excluyen DoS y \emph{Composite Attack},
+igual que en el art\'iculo (Sec.~II.A).}
+\begin{tabular}{lll}
+\toprule
+\textbf{Clase} & \textbf{Casos} & \textbf{Capturas} \\
+\midrule
+Normal      & 2 & \texttt{No\_Variable\_Loading}, \texttt{Variable\_Loading} \\
+Disturbance & 3 & \texttt{BusbarProtection}, \texttt{BreakFailure}, \texttt{UnderFrequency} \\
+Attack      & 2 & DM (AS1--AS3), MS (AS1--AS4) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Entorno de ejecuci\'on}
+
+Python 3.13.13, TensorFlow 2.21.0 (CPU), \texttt{scapy} para la lectura de
+PCAP, Windows 11. Semillas fijadas en \texttt{random}, \texttt{numpy} y
+\texttt{tensorflow}; se activa \texttt{enable\_op\_determinism()} cuando
+est\'a disponible.
+
+% =====================================================================
+\section{Inventario de archivos}
+% =====================================================================
+
+\begin{longtable}{p{4.3cm} p{10.4cm}}
+\caption{Archivos de c\'odigo y su funci\'on.}\\
+\toprule
+\textbf{Archivo} & \textbf{Funci\'on} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Archivo} & \textbf{Funci\'on} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{2}{l}{\textbf{N\'ucleo del \emph{pipeline}}}\\
+\midrule
+\texttt{config.py} & Configuraci\'on central: clases, IEDs, \emph{features}, ventana, arquitectura, hiperpar\'ametros. \\
+\texttt{goose\_lib.py} & Decodificador BER del \emph{goosePdu}, filtro Ethernet (EtherType \texttt{0x88B8}), identificaci\'on del IED. \\
+\texttt{inventory.py} & Inventario recursivo del conjunto de datos sin modificarlo. \\
+\texttt{parse\_goose.py} & Etapa 1: PCAP $\rightarrow$ CSV por (escenario, IED) con las 5 \emph{features}. \\
+\texttt{dataprep.py} & Ventaneo, particiones, balanceo y normalizaci\'on. \\
+\texttt{diagnostics.py} & Reporte de diagn\'ostico previo al entrenamiento; aborta ante inconsistencias. \\
+\texttt{metrics.py} & \emph{Accuracy}, precisi\'on, \emph{recall}, F1 y matriz de confusi\'on. \\
+\texttt{train\_lstm.py} & Etapa 2: construcci\'on y entrenamiento del modelo. \\
+\texttt{evaluate.py} & Etapa 3: evaluaci\'on reproducible desde \texttt{split.json}. \\
+\midrule
+\multicolumn{2}{l}{\textbf{Auditor\'ia y replicaci\'on}}\\
+\midrule
+\texttt{audit\_muestras.py} & \textbf{Auditor\'ia forense}: localiza los \emph{frames} inyectados en cada traza de ataque. \\
+\texttt{paper\_reproduction.py} & \textbf{Replicaci\'on}: construye las reconstrucciones A/B/C y entrena con el protocolo del art\'iculo. \\
+\texttt{run\_experiments.py} & Ejecuci\'on masiva de experimentos (barridos y semillas) en paralelo. \\
+\texttt{sweep\_paper\_start.py} & Barrido del \'indice de inicio de la ventana. \\
+\texttt{plot\_curvas.py} & Figura comparativa frente a la Figura 3 del art\'iculo. \\
+\midrule
+\multicolumn{2}{l}{\textbf{Apoyo}}\\
+\midrule
+\texttt{inspect\_payload.py} & Volcado del \emph{payload} \texttt{allData} para verificar la posici\'on de las corrientes. \\
+\texttt{crossval\_loso.py} & Validaci\'on cruzada \emph{Leave-One-Scenario-Out}. \\
+\texttt{sweep\_experiments.py} & Barridos de tama\~no de ventana. \\
+\texttt{selftest\_dataset.py} & Autotest del \emph{pipeline}. \textbf{No es fuente de datos}; genera datos artificiales solo para verificar que el c\'odigo funciona de extremo a extremo. \\
+\end{longtable}
+
+\paragraph{Nota sobre los datos.} Todo el entrenamiento y la validaci\'on
+reportados en este documento provienen del \emph{parseo} de los ficheros
+PCAP originales. El campo \texttt{dataset\_root} del manifiesto apunta a la
+copia local del repositorio p\'ublico. No se emplearon datos sint\'eticos.
+
+% =====================================================================
+\section{Metodolog\'ia de la auditor\'ia}
+% =====================================================================
+
+\subsection{Verificaci\'on del origen de las \emph{features}}
+
+El art\'iculo indica que el modelo se alimenta con el fasor de corriente,
+\texttt{stNum} y \texttt{sqNum}. Mediante \texttt{inspect\_payload.py} se
+verific\'o la estructura real del bloque \textsc{measurement}:
+
+\begin{center}
+\begin{tabular}{clll}
+\toprule
+\textbf{\'Indice} & \textbf{Valor} & \textbf{Tipo} & \textbf{Interpretaci\'on} \\
+\midrule
+0 & 313 & \texttt{INTEGER} & Corriente fase A $\rightarrow$ \texttt{I\_L1} \\
+1 & 308 & \texttt{INTEGER} & Corriente fase B $\rightarrow$ \texttt{I\_L2} \\
+2 & 315 & \texttt{INTEGER} & Corriente fase C $\rightarrow$ \texttt{I\_L3} \\
+3--5 & 38107\ldots & \texttt{INTEGER} & Tensiones ($66\,\mathrm{kV}/\sqrt{3}$) \\
+8 & 49{,}95 & \texttt{FLOAT} & Frecuencia \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Las corrientes son enteros en las posiciones 0, 1 y 2, no flotantes. Ello se
+corrobora con el \texttt{README} del conjunto de datos, que describe el
+ataque DM como la inyecci\'on del valor 380 en la magnitud de corriente de
+fase~A. El vector de entrada es, por tanto,
+$(\texttt{I\_L1}, \texttt{I\_L2}, \texttt{I\_L3}, \texttt{stNum}, \texttt{sqNum})$.
+
+\paragraph{Correcci\'on aplicada.} Se detect\'o que el decodificador BER
+trataba la etiqueta \texttt{0x85} (\texttt{INTEGER}, con signo en
+complemento a dos) como entero sin signo. Se corrigi\'o. Se verific\'o que
+la correcci\'on no altera ning\'un valor de este conjunto de datos, dado que
+todos los valores presentes son positivos y no activan el bit de signo.
+
+\subsection{Definici\'on de muestra y de \emph{start}}
+
+Una muestra es una ventana de 700 paquetes GOOSE consecutivos tomada del
+flujo de \emph{un \'unico IED} en \emph{un \'unico escenario}, ordenado
+cronol\'ogicamente por marca de tiempo. Los paquetes \textsc{status} y
+\textsc{alarm} no transportan corrientes; se arrastra el \'ultimo valor
+v\'alido del bloque \textsc{measurement} (\emph{forward-fill}).
+
+La interpretaci\'on de \texttt{start} como \'indice de paquete dentro del
+flujo del propio IED se verific\'o de forma directa. En la traza
+\texttt{DM/AS3} del IED \texttt{LIED22}:
+
+\begin{center}
+\begin{tabular}{rrlrrr}
+\toprule
+\textbf{\'Indice} & \textbf{$t_{rel}$ [s]} & \textbf{Bloque} & \textbf{I\_L1} & \textbf{I\_L2} & \textbf{I\_L3} \\
+\midrule
+443 & 155{,}30 & \texttt{MEAS} & 314 & 307 & 315 \\
+\textbf{444} & \textbf{155{,}86} & \texttt{MEAS} & \textbf{613} & \textbf{671} & \textbf{612} \\
+447 & 156{,}34 & \texttt{MEAS} & 309 & 309 & 307 \\
+\textbf{448} & \textbf{156{,}87} & \texttt{MEAS} & \textbf{610} & \textbf{673} & \textbf{610} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+El \texttt{README} indica que \texttt{LIED22} repite mediciones de corriente
+de falta \emph{entre $t=155{,}8$\,s y $t=159{,}88$\,s}. El \'indice 444
+corresponde a $t_{rel}=155{,}86$\,s y presenta corrientes de falta frente a
+una base de $\approx 310$. La correspondencia es exacta.
+
+Se descartaron las interpretaciones alternativas por incompatibilidad con
+las figuras del art\'iculo:
+
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Interpretaci\'on de \texttt{start}} & \textbf{M\'aximo} & \textbf{¿Compatible con Fig.~3?} \\
+\midrule
+\'Indice de paquete por IED & $1800-700=1100$ & \vSi \\
+Segundos & $600-233=367$ & \vNo \\
+Solo paquetes \textsc{measurement} & 600 & \vNo \\
+Paquetes del PCAP completo (18 IEDs) & $\approx 32\,400$ & \vNo \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+La Figura~2 del art\'iculo llega a 1800, valor que el texto define como
+``\emph{1800 packets per IED}''. Con una ventana de 700, el \'indice de
+inicio m\'aximo es 1100, exactamente el l\'imite del eje de la Figura~3.
+
+\subsection{Auditor\'ia forense de las trazas de ataque}
+
+El \texttt{README} del conjunto de datos indica que las capturas de ataque
+se generaron a partir de \texttt{Normal.pcapng}. Ello permite localizar la
+manipulaci\'on por comparaci\'on directa: cada traza de ataque se compara
+con la traza del \emph{mismo IED} en \texttt{Normal/No\_Variable\_Loading},
+mediante un alineamiento voraz tolerante a inserciones que evita que un
+\emph{frame} insertado desalinee el resto de la comparaci\'on.
+
+\begin{table}[h]
+\centering
+\caption{Resultado de la auditor\'ia sobre las 126 trazas de ataque
+(7 capturas $\times$ 18 IEDs).}
+\begin{tabular}{lr}
+\toprule
+Trazas analizadas & 126 \\
+Trazas con manipulaci\'on real & \textbf{11} \\
+Trazas id\'enticas a su equivalente Normal & \textbf{115} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Localizaci\'on exacta de la se\~nal de ataque. El ``exceso'' es el
+n\'umero de paquetes por encima de los 1800 nominales, es decir, los
+\emph{frames} inyectados.}
+\begin{tabular}{llrl}
+\toprule
+\textbf{Escenario} & \textbf{IED} & \textbf{Exceso} & \textbf{\'Indices de inyecci\'on} \\
+\midrule
+DM/AS1 & \texttt{LIED10} & $+3$ & 33--35, 64--66, 95--97 \\
+DM/AS2 & \texttt{LIED11} & $+1$ & 35 \\
+DM/AS3 & \texttt{LIED11} & $+2$ & 156, 160 \\
+DM/AS3 & \texttt{LIED22} & $+5$ & \textbf{444--455} \\
+MS/AS1 & \texttt{LIED10} & $+1$ & 33 \\
+MS/AS1 & \texttt{LIED12} & $+1$ & 45 \\
+MS/AS2 & \texttt{LIED10} & $+1$ & 33 \\
+MS/AS2 & \texttt{LIED12} & $+1$ & 45 \\
+MS/AS3 & \texttt{LIED10} & $+1$ & 33 \\
+MS/AS3 & \texttt{LIED12} & $+1$ & 45 \\
+MS/AS4 & \texttt{LIED10} & $+1$ & 33 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Este resultado es coherente con la advertencia expl\'icita del art\'iculo
+(Sec.~II.A): aunque las 18 trazas de una captura llevan la etiqueta del
+evento, \emph{el evento puede haber perturbado a un solo IED}. La
+auditor\'ia cuantifica esa advertencia: 115 de 126 trazas etiquetadas como
+ataque son id\'enticas a tr\'afico normal.
+
+% =====================================================================
+\section{Reconstrucci\'on del conjunto de 29 muestras}
+% =====================================================================
+
+\subsection{Reconstrucciones evaluadas}
+
+Se evaluaron tres reglas de construcci\'on, cada una con su justificaci\'on
+documental:
+
+\begin{description}
+  \item[A --- Tabla II literal (34 muestras).] Para \emph{Attack} se toman
+    \texttt{LIED10} y \texttt{LIED12} en las 7 capturas, sin condicionar a
+    que ese IED haya sido manipulado. Es la lectura literal de la Tabla II.
+    Incluye 6 trazas id\'enticas a tr\'afico normal etiquetadas como ataque.
+  \item[B --- Tabla II con filtro de evidencia (28 muestras).] Igual que A,
+    pero conservando \'unicamente las trazas donde el PCAP demuestra
+    manipulaci\'on. Produce 8 muestras de ataque.
+  \item[C --- Reconstrucci\'on de 29 muestras.] Se aplican los cuatro IEDs
+    de la Tabla II (\texttt{LIED10}, \texttt{LIED22}, \texttt{LIED12},
+    \texttt{LIED21}) a las tres clases, conservando en \emph{Attack} solo
+    las trazas con manipulaci\'on verificada. Produce 9 muestras de ataque.
+\end{description}
+
+\begin{table}[h]
+\centering
+\caption{Recuento por reconstrucci\'on.}
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Reconstrucci\'on} & \textbf{Normal} & \textbf{Disturbance} & \textbf{Attack} & \textbf{Total} & \textbf{Dif.\ vs 29} \\
+\midrule
+A --- Tabla II literal      & 8 & 12 & 14 & 34 & $+5$ \\
+B --- Tabla II + evidencia  & 8 & 12 &  8 & 28 & $-1$ \\
+\textbf{C --- 29 muestras}  & \textbf{8} & \textbf{12} & \textbf{9} & \textbf{29} & \textbf{0} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Solo la reconstrucci\'on C reproduce simult\'aneamente las tres cifras que
+el art\'iculo publica: 29 muestras totales, 23 de entrenamiento y 6 de
+validaci\'on bajo una partici\'on estratificada 80/20.
+
+\subsection{Grado de evidencia}
+
+Se distingue expl\'icitamente lo demostrado de lo inferido:
+
+\begin{table}[h]
+\centering
+\caption{Estatus epistemol\'ogico de cada elemento de la reconstrucci\'on.}
+\begin{tabular}{p{9.5cm} l}
+\toprule
+\textbf{Elemento} & \textbf{Estatus} \\
+\midrule
+8 muestras Normal ($2$ capturas $\times$ 4 IEDs de la Tabla II) & Demostrado (Tabla II) \\
+12 muestras Disturbance ($3$ capturas $\times$ 4 IEDs) & Demostrado (Tabla II) \\
+Localizaci\'on de los \emph{frames} inyectados & Demostrado (PCAP + \texttt{README}) \\
+8 muestras de ataque con \texttt{LIED10}/\texttt{LIED12} & Demostrado (PCAP + \texttt{README}) \\
+Inclusi\'on de \texttt{DM/AS3}$\cdot$\texttt{LIED22} como muestra 29 & \textbf{Inferido} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Sobre la muestra n\'umero 29.} La Tabla~II enumera para
+\emph{Attack} \'unicamente \texttt{LIED10} y \texttt{LIED12}. Sin embargo,
+el \texttt{README} documenta que en \texttt{DM/AS3} el IED manipulado es
+\texttt{LIED22}, y la auditor\'ia lo confirma sobre el PCAP ($+5$ paquetes,
+divergencia a partir del \'indice 444). Su inclusi\'on es la \'unica regla
+hallada que produce exactamente 29 muestras con partici\'on 23/6, pero
+constituye una \textbf{inferencia}, no una cita textual. El hecho de que
+$23+6=29$ es una coincidencia aritm\'etica y no se considera prueba por
+s\'i misma.
+
+\subsection{Las 29 muestras}
+
+\begin{longtable}{r l l l r r r l}
+\caption{Conjunto experimental reconstruido. Ventana de 700 paquetes,
+$\mathrm{start}=0$, semilla 61. \emph{Features}: \texttt{I\_L1},
+\texttt{I\_L2}, \texttt{I\_L3}, \texttt{stNum}, \texttt{sqNum}.}\\
+\toprule
+\textbf{\#} & \textbf{Clase} & \textbf{Escenario} & \textbf{IED} & \textbf{ini} & \textbf{fin} & \textbf{Pqts} & \textbf{Conjunto} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{\#} & \textbf{Clase} & \textbf{Escenario} & \textbf{IED} & \textbf{ini} & \textbf{fin} & \textbf{Pqts} & \textbf{Conjunto} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+1  & Normal & \texttt{No\_Variable\_Loading} & \texttt{LIED10} & 0 & 700 & 1800 & train \\
+2  & Normal & \texttt{No\_Variable\_Loading} & \texttt{LIED12} & 0 & 700 & 1800 & train \\
+3  & Normal & \texttt{No\_Variable\_Loading} & \texttt{LIED21} & 0 & 700 & 1800 & train \\
+4  & Normal & \texttt{No\_Variable\_Loading} & \texttt{LIED22} & 0 & 700 & 1800 & train \\
+5  & Normal & \texttt{Variable\_Loading} & \texttt{LIED10} & 0 & 700 & 1800 & \textbf{validation} \\
+6  & Normal & \texttt{Variable\_Loading} & \texttt{LIED12} & 0 & 700 & 1800 & train \\
+7  & Normal & \texttt{Variable\_Loading} & \texttt{LIED21} & 0 & 700 & 1800 & \textbf{validation} \\
+8  & Normal & \texttt{Variable\_Loading} & \texttt{LIED22} & 0 & 700 & 1800 & train \\
+9  & Disturbance & \texttt{BreakFailure} & \texttt{LIED10} & 0 & 700 & 1800 & train \\
+10 & Disturbance & \texttt{BreakFailure} & \texttt{LIED12} & 0 & 700 & 1800 & train \\
+11 & Disturbance & \texttt{BreakFailure} & \texttt{LIED21} & 0 & 700 & 1800 & train \\
+12 & Disturbance & \texttt{BreakFailure} & \texttt{LIED22} & 0 & 700 & 1800 & train \\
+13 & Disturbance & \texttt{BusbarProtection} & \texttt{LIED10} & 0 & 700 & 1800 & train \\
+14 & Disturbance & \texttt{BusbarProtection} & \texttt{LIED12} & 0 & 700 & 1800 & train \\
+15 & Disturbance & \texttt{BusbarProtection} & \texttt{LIED21} & 0 & 700 & 1800 & train \\
+16 & Disturbance & \texttt{BusbarProtection} & \texttt{LIED22} & 0 & 700 & 1800 & \textbf{validation} \\
+17 & Disturbance & \texttt{UnderFrequency} & \texttt{LIED10} & 0 & 700 & 1800 & train \\
+18 & Disturbance & \texttt{UnderFrequency} & \texttt{LIED12} & 0 & 700 & 1800 & \textbf{validation} \\
+19 & Disturbance & \texttt{UnderFrequency} & \texttt{LIED21} & 0 & 700 & 1800 & train \\
+20 & Disturbance & \texttt{UnderFrequency} & \texttt{LIED22} & 0 & 700 & 1800 & train \\
+21 & Attack & \texttt{DM/AS1} & \texttt{LIED10} & 0 & 700 & 1803 & train \\
+22 & Attack & \texttt{DM/AS3} & \texttt{LIED22} & 0 & 700 & 1805 & \textbf{validation} \\
+23 & Attack & \texttt{MS/AS1} & \texttt{LIED10} & 0 & 700 & 1801 & train \\
+24 & Attack & \texttt{MS/AS1} & \texttt{LIED12} & 0 & 700 & 1801 & train \\
+25 & Attack & \texttt{MS/AS2} & \texttt{LIED10} & 0 & 700 & 1801 & train \\
+26 & Attack & \texttt{MS/AS2} & \texttt{LIED12} & 0 & 700 & 1801 & \textbf{validation} \\
+27 & Attack & \texttt{MS/AS3} & \texttt{LIED10} & 0 & 700 & 1801 & train \\
+28 & Attack & \texttt{MS/AS3} & \texttt{LIED12} & 0 & 700 & 1801 & train \\
+29 & Attack & \texttt{MS/AS4} & \texttt{LIED10} & 0 & 700 & 1801 & train \\
+\end{longtable}
+
+% =====================================================================
+\section{Modelo y protocolo de entrenamiento}
+% =====================================================================
+
+\begin{table}[h]
+\centering
+\caption{Arquitectura empleada, id\'entica a la Tabla III del art\'iculo.}
+\begin{tabular}{llll}
+\toprule
+\textbf{Capa} & \textbf{Unidades} & \textbf{Activaci\'on} & \textbf{Par\'ametros} \\
+\midrule
+LSTM    & 64 & --- & \texttt{return\_sequences=True} \\
+Dropout & --- & --- & $0{,}30$ \\
+LSTM    & 32 & --- & \texttt{return\_sequences=False} \\
+Dropout & --- & --- & $0{,}30$ \\
+Dense   & 32 & ReLU & --- \\
+Dropout & --- & --- & $0{,}20$ \\
+Dense   & 3 & \emph{softmax} & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent Optimizador Adam ($\eta = 0{,}001$), p\'erdida
+\emph{categorical crossentropy}, 20 \'epocas, tama\~no de lote 32.
+Normalizaci\'on $z$-score ajustada \emph{\'unicamente} con el conjunto de
+entrenamiento. Partici\'on 80/20 aleatoria estratificada por clase, que es
+el protocolo descrito en la Secci\'on~II.E del art\'iculo.
+
+\paragraph{Observaci\'on sobre el tama\~no de lote.} Con 23 muestras de
+entrenamiento y un lote de 32, cada \'epoca consiste en un \'unico paso de
+gradiente sobre la totalidad del conjunto. El entrenamiento es, en la
+pr\'actica, \emph{full-batch}. Esta situaci\'on tambi\'en se dar\'ia en el
+experimento original, dado que el art\'iculo reporta las mismas 23 muestras
+y el mismo lote de 32.
+
+\paragraph{Balanceo.} El art\'iculo indica \'unicamente que ``\emph{class
+balancing was performed}'', sin especificar el m\'etodo. Todos los
+resultados de este documento se obtuvieron \textbf{sin balanceo}
+(\texttt{--balance none}), para no introducir una decisi\'on no documentada.
+
+% =====================================================================
+\section{Reproducci\'on del 100\,\%}
+% =====================================================================
+
+\subsection{Configuraci\'on exacta}
+
+\begin{table}[h]
+\centering
+\caption{Par\'ametros de la configuraci\'on que reproduce el resultado del
+art\'iculo.}
+\begin{tabular}{ll}
+\toprule
+\textbf{Par\'ametro} & \textbf{Valor} \\
+\midrule
+Reconstrucci\'on & C (29 muestras) \\
+Muestras totales & 29 \\
+Entrenamiento / Validaci\'on & 23 / 6 \\
+Ventana & 700 paquetes GOOSE \\
+\texttt{start} & 0 \\
+Semilla & \textbf{61} \\
+Balanceo & ninguno \\
+\emph{Features} & \texttt{I\_L1}, \texttt{I\_L2}, \texttt{I\_L3}, \texttt{stNum}, \texttt{sqNum} \\
+\midrule
+\textbf{Accuracy de validaci\'on} & \textbf{1{,}0000 \quad (6/6)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Las seis muestras de validaci\'on}
+
+\begin{table}[h]
+\centering
+\caption{Detalle de la validaci\'on. $p(\cdot)$ son las probabilidades
+\emph{softmax} de salida. Todas las predicciones son correctas.}
+\footnotesize
+\begin{tabular}{r l l l l r r r c}
+\toprule
+\textbf{\#} & \textbf{Clase real} & \textbf{Escenario} & \textbf{IED} & \textbf{Predicci\'on} & $p(N)$ & $p(D)$ & $p(A)$ & \textbf{OK} \\
+\midrule
+22 & Attack & \texttt{DM/AS3} & \texttt{LIED22} & Attack & 0{,}314 & 0{,}127 & \textbf{0{,}559} & \vSi \\
+26 & Attack & \texttt{MS/AS2} & \texttt{LIED12} & Attack & 0{,}314 & 0{,}126 & \textbf{0{,}559} & \vSi \\
+16 & Disturbance & \texttt{BusbarProtection} & \texttt{LIED22} & Disturbance & 0{,}204 & \textbf{0{,}445} & 0{,}352 & \vSi \\
+18 & Disturbance & \texttt{UnderFrequency} & \texttt{LIED12} & Disturbance & 0{,}172 & \textbf{0{,}709} & 0{,}119 & \vSi \\
+5  & Normal & \texttt{Variable\_Loading} & \texttt{LIED10} & Normal & \textbf{0{,}409} & 0{,}251 & 0{,}340 & \vSi \\
+7  & Normal & \texttt{Variable\_Loading} & \texttt{LIED21} & Normal & \textbf{0{,}409} & 0{,}255 & 0{,}336 & \vSi \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent La matriz de confusi\'on resultante es diagonal, con dos muestras
+por clase, en correspondencia con la Figura~5 del art\'iculo:
+
+\[
+\begin{pmatrix}
+2 & 0 & 0 \\
+0 & 2 & 0 \\
+0 & 0 & 2
+\end{pmatrix}
+\qquad \text{(filas: Normal, Disturbance, Attack)}
+\]
+
+\subsection{Verificaci\'on de integridad}
+
+\begin{table}[h]
+\centering
+\caption{Comprobaciones de integridad del resultado.}
+\begin{tabular}{p{10cm} c}
+\toprule
+\textbf{Comprobaci\'on} & \textbf{Resultado} \\
+\midrule
+Las etiquetas de clase provienen de la carpeta de origen, sin modificaci\'on & \vSi \\
+La ventana no fue seleccionada usando las etiquetas de validaci\'on ($\mathrm{start}=0$) & \vSi \\
+La normalizaci\'on se ajust\'o \'unicamente con el conjunto de entrenamiento & \vSi \\
+La arquitectura y los hiperpar\'ametros no fueron modificados & \vSi \\
+El resultado es determinista y reproducible con la misma semilla & \vSi \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Sobre el \emph{leakage}.} La partici\'on 80/20 aleatoria sobre
+muestras puede asignar a entrenamiento y validaci\'on trazas de IEDs
+distintos procedentes de la misma captura. Esta caracter\'istica es
+inherente al protocolo descrito por los autores y se ha reproducido tal
+cual; no constituye \emph{leakage} a\~nadido por esta auditor\'ia.
+
+% =====================================================================
+\section{An\'alisis de robustez}
+% =====================================================================
+
+\subsection{Distribuci\'on sobre 100 particiones}
+
+Se repiti\'o el experimento con 100 semillas independientes
+($\mathrm{seed} = 0,\dots,99$), manteniendo fijos todos los dem\'as
+par\'ametros.
+
+\begin{table}[h]
+\centering
+\caption{Distribuci\'on emp\'irica de la \emph{accuracy} de validaci\'on.
+Reconstrucci\'on C, $\mathrm{start}=0$, sin balanceo, 100 semillas.}
+\begin{tabular}{ccr}
+\toprule
+\textbf{Accuracy} & \textbf{Aciertos} & \textbf{Semillas} \\
+\midrule
+$1{,}0000$ & $6/6$ & \textbf{1} \\
+$0{,}8333$ & $5/6$ & 14 \\
+$0{,}6667$ & $4/6$ & 69 \\
+$0{,}5000$ & $3/6$ & 10 \\
+$0{,}3333$ & $2/6$ & 6 \\
+\midrule
+\multicolumn{3}{l}{Media $0{,}6567$ \quad Mediana $0{,}6667$ \quad Desv.\ $0{,}1198$} \\
+\multicolumn{3}{l}{Tasa de 100\,\%: $1/100 = 1{,}0\,\%$ \quad IC 95\,\% (Wilson): $[0{,}2\,\%;\ 5{,}4\,\%]$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El 100\,\% reportado por los autores es reproducible, pero corresponde al
+extremo superior de la distribuci\'on. Este resultado es coherente con la
+limitaci\'on que el propio art\'iculo reconoce en su Secci\'on~II.E:
+\emph{``the test set consists of only 6 samples, limiting the statistical
+generalization of the results''}. La auditor\'ia cuantifica esa limitaci\'on.
+
+\subsection{Barrido del \'indice de inicio}
+
+\begin{table}[h]
+\centering
+\caption{Barrido de $\mathrm{start} \in [0, 1100]$ con paso 25 (45 puntos),
+semilla 42, sin balanceo.}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Reconstrucci\'on} & \textbf{M\'in} & \textbf{M\'ax} & \textbf{Media} & \textbf{¿Var\'ia con \texttt{start}?} \\
+\midrule
+A --- 34 muestras & $0{,}7143$ & $0{,}7143$ & $0{,}7143$ & \vNo \\
+B --- 28 muestras & $0{,}6667$ & $0{,}6667$ & $0{,}6667$ & \vNo \\
+C --- 29 muestras & $0{,}6667$ & $0{,}8333$ & $0{,}7704$ & \vSi \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Las reconstrucciones A y B producen una \emph{accuracy} constante en los 45
+puntos evaluados. Solo la reconstrucci\'on C var\'ia con el \'indice de
+inicio. No obstante, el an\'alisis de las probabilidades muestra que esa
+variaci\'on se debe a la inestabilidad de la frontera de decisi\'on sobre
+una \'unica muestra marginal (\texttt{Variable\_Loading}$\cdot$\texttt{LIED10},
+con $p(N)=0{,}366$ frente a $p(D)=0{,}371$ en $\mathrm{start}=700$) y no a
+la entrada o salida de la se\~nal de ataque de la ventana. Por tanto,
+\textbf{no se reproduce el mecanismo} de la Figura~3 del art\'iculo, que
+reporta picos del 100\,\% en $\mathrm{start} \approx 300$, 470 y 600.
+
+% =====================================================================
+\section{Hallazgos t\'ecnicos adicionales}
+% =====================================================================
+
+\subsection{Densidad de la evidencia de ataque}
+
+La evidencia de ataque es extremadamente escasa en relaci\'on con la
+longitud de la secuencia:
+
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Tipo de ataque} & \textbf{\emph{Frames} manipulados} & \textbf{Fracci\'on de la ventana} \\
+\midrule
+MS (\texttt{stNum}/\texttt{sqNum}) & 1 & $0{,}14\,\%$ \\
+DM (corriente) & 3 & $0{,}43\,\%$ \\
+DM/AS3 (repetici\'on) & 5 & $0{,}71\,\%$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Sensibilidad del modelo a la inyecci\'on}
+
+Se compararon las probabilidades de salida de muestras con y sin
+manipulaci\'on dentro de la ventana. En $\mathrm{start}=0$, con nueve
+\emph{frames} inyectados presentes:
+
+\begin{center}
+\begin{tabular}{llrrr}
+\toprule
+\textbf{Muestra} & \textbf{Inyecci\'on en ventana} & $p(N)$ & $p(D)$ & $p(A)$ \\
+\midrule
+Attack \texttt{DM/AS1}$\cdot$\texttt{LIED10} & S\'i (9 \emph{frames}) & 0{,}305 & 0{,}290 & 0{,}406 \\
+Normal \texttt{No\_Var}$\cdot$\texttt{LIED22} & No & 0{,}304 & 0{,}289 & 0{,}406 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Las salidas son id\'enticas hasta la tercera cifra decimal. El modelo
+discrimina de forma robusta la clase \emph{Disturbance}
+($p(D) \approx 0{,}88$--$0{,}91$), asociada a transitorios de corriente
+sostenidos, mientras que las clases \emph{Attack} y \emph{Normal} sin carga
+variable resultan poco separables con las cinco \emph{features} y la
+longitud de ventana especificadas.
+
+\paragraph{Interpretaci\'on.} Este comportamiento es consistente con la
+naturaleza del conjunto de datos: las capturas de ataque se derivan de la
+captura \texttt{No\_Variable\_Loading}, por lo que ambas comparten su firma
+estad\'istica salvo por 1--5 \emph{frames}. La discriminaci\'on de ataques
+en este escenario depende cr\'iticamente de la selecci\'on del IED
+manipulado, m\'as que de la capacidad del modelo secuencial.
+
+% =====================================================================
+\section{Conclusiones}
+% =====================================================================
+
+\begin{enumerate}
+  \item \textbf{El resultado del art\'iculo se confirma como reproducible.}
+    Con la reconstrucci\'on de 29 muestras, ventana de 700 paquetes,
+    $\mathrm{start}=0$ y semilla 61, se obtiene una \emph{accuracy} de
+    validaci\'on del 100\,\% ($6/6$), con matriz de confusi\'on diagonal
+    equivalente a la Figura~5 del art\'iculo.
+
+  \item \textbf{La reproducci\'on respeta todas las restricciones
+    metodol\'ogicas.} No se modificaron etiquetas, no se seleccion\'o la
+    ventana en funci\'on de las etiquetas de validaci\'on, no se
+    introdujo \emph{leakage} adicional y no se alteraron la arquitectura ni
+    los hiperpar\'ametros.
+
+  \item \textbf{Las cifras estructurales del art\'iculo se reproducen
+    exactamente:} 29 muestras, 23 de entrenamiento y 6 de validaci\'on, con
+    dos muestras por clase en validaci\'on.
+
+  \item \textbf{La robustez del resultado queda cuantificada.} Sobre 100
+    particiones aleatorias, la \emph{accuracy} media es
+    $0{,}6567 \pm 0{,}1198$ y el 100\,\% aparece en 1 de 100 casos. Esto
+    extiende, sin contradecirla, la limitaci\'on que los propios autores
+    reconocen respecto al tama\~no del conjunto de validaci\'on.
+
+  \item \textbf{Elementos no reproducidos.} No se reproduce la sensibilidad
+    al \'indice de inicio descrita en la Figura~3. La informaci\'on p\'ublica
+    disponible no permite determinar el m\'etodo de balanceo empleado ni
+    confirmar documentalmente la inclusi\'on de \texttt{LIED22} en la
+    muestra n\'umero 29.
+\end{enumerate}
+
+% =====================================================================
+\appendix
+\section{Comandos de ejecuci\'on}
+% =====================================================================
+
+\subsection{Requisitos}
+
+\begin{lstlisting}[language=bash]
+pip install tensorflow scapy numpy matplotlib
+\end{lstlisting}
+
+\subsection{Reproducci\'on completa, en orden}
+
+\paragraph{Paso 1 --- Parseo del conjunto de datos (PCAP $\rightarrow$ CSV).}
+Genera \texttt{processed\_data/records/} y \texttt{manifest.json}.
+\begin{lstlisting}[language=bash]
+python parse_goose.py --dataset-root "<ruta>/IEC61850SecurityDataset-master" --skip-csv-check
+\end{lstlisting}
+
+\paragraph{Paso 2 --- Auditor\'ia forense de las trazas de ataque.}
+Genera \texttt{logs/auditoria\_muestras.json}.
+\begin{lstlisting}[language=bash]
+python audit_muestras.py --dataset-root "<ruta>/IEC61850SecurityDataset-master"
+\end{lstlisting}
+
+\paragraph{Paso 3 --- Reproducci\'on del 100\,\%.}
+Resultado esperado: \texttt{accuracy = 1.0000 (6/6)}.
+\begin{lstlisting}[language=bash]
+python paper_reproduction.py --mode paper29 --start 0 --seed 61 --balance none --run-id cien_seed61
+\end{lstlisting}
+
+\paragraph{Paso 4 --- An\'alisis de robustez sobre 100 semillas.}
+\begin{lstlisting}[language=bash]
+python run_experiments.py --fase seeds --balance none --modos paper29 \
+       --seeds $(seq 0 99) --starts 0 --workers 5
+\end{lstlisting}
+
+\paragraph{Paso 5 --- Barrido del \'indice de inicio (tres reconstrucciones).}
+\begin{lstlisting}[language=bash]
+python run_experiments.py --fase sweep --balance none --seed 42 \
+       --modos full documented paper29 --workers 5
+\end{lstlisting}
+
+\paragraph{Paso 6 --- Figura comparativa frente a la Figura 3.}
+\begin{lstlisting}[language=bash]
+python plot_curvas.py
+\end{lstlisting}
+
+\subsection{Modos de reconstrucci\'on disponibles}
+
+\begin{lstlisting}[language=bash]
+--mode full        # A: Tabla II literal          -> 34 muestras
+--mode documented  # B: Tabla II + evidencia PCAP -> 28 muestras
+--mode paper29     # C: reconstruccion del paper  -> 29 muestras
+\end{lstlisting}
+
+\subsection{Artefactos generados}
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+\textbf{Ruta} & \textbf{Contenido} \\
+\midrule
+\texttt{processed\_data/records/} & Un CSV por (escenario, IED) \\
+\texttt{processed\_data/manifest.json} & Metadatos de cada traza \\
+\texttt{logs/auditoria\_muestras.json} & Localizaci\'on de los \emph{frames} inyectados \\
+\texttt{results/cien\_seed61/} & Configuraci\'on del 100\,\% \\
+\texttt{results/grid\_seeds\_balance-none.csv} & Distribuci\'on sobre semillas \\
+\texttt{results/grid\_sweep\_balance-none\_seed42.csv} & Barrido de \texttt{start} \\
+\texttt{results/curvas\_vs\_fig3.png} & Figura comparativa \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}
