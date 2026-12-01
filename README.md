@@ -5,32 +5,35 @@
 Jaime Alfonso Rueda Pérez · Universidad de los Andes · Departamento de Ingeniería Eléctrica y Electrónica
 Asesor: Felipe Forero Rodríguez
 
-El trabajo parte del clasificador LSTM de eventos GOOSE de Pacheco *et al.* (I&CPS 2025), lo replica y lo extiende para usar los 18 IED de la subestación del dataset de Biswas *et al.* en una rejilla temporal común.
+El proyecto parte del clasificador LSTM de eventos GOOSE de Pacheco *et al.* (I&CPS 2025), que usa 4 de los 18 IED de la subestación. Primero lo replica y luego lo extiende para que la red vea los 18 IED a la vez en una rejilla temporal común.
 
-## Organización del repositorio
+## Organización
 
 | Carpeta | Contenido |
 |---|---|
-| `codigo/` | Código del proyecto. Decodificación de GOOSE, réplica de la línea base y modelos y resultados de la réplica |
-| `codigo/multi_ied/` | Modelo extendido con varios IED. Mapa de evidencia, experimentos, ranking de IED y resultados (`resultados/`) |
-| `dataset/IEC61850SecurityDataset/` | Copia del dataset público usado ([smartgridadsc/IEC61850SecurityDataset](https://github.com/smartgridadsc/IEC61850SecurityDataset)) |
-| `documento/` | Documento final en LaTeX (versión original y versión corregida del 1 de diciembre), borrador en PDF, versión en Markdown y guía de estilo |
-| `documento/overleaf/` | Proyecto de Overleaf del documento final (.zip) |
-| `documento/informe_avance/` | Informe de avance (.zip de Overleaf) |
-| `poster/` | Póster para la DEMO IELE |
-| `videos/` | Videos de apoyo sobre el código y los experimentos |
-| `notas/` | Documento único de notas del proyecto (`PROYECTO_COMPLETO.md`) y notas anteriores del código |
+| [`pruebas_pacheco/`](pruebas_pacheco/) | **Pruebas de Pacheco et al.** Réplica del artículo con su protocolo. Reproduce el 100 % de exactitud y sus figuras |
+| [`pruebas_propias/`](pruebas_propias/) | **Pruebas propias.** Mapa de evidencia, aporte de cada IED y modelo extendido con los 18 IED |
+| [`pruebas_conjuntas/`](pruebas_conjuntas/) | **Pruebas conjuntas.** Línea base y modelo extendido evaluados con el mismo protocolo, y sus comparaciones |
+| [`codigo/`](codigo/) | Código de todas las pruebas y cómo correrlo |
+| `dataset/` | Copia del dataset público de Biswas *et al.* ([smartgridadsc/IEC61850SecurityDataset](https://github.com/smartgridadsc/IEC61850SecurityDataset)) |
+| `documento/` | Documento final en LaTeX (`main.tex`), proyecto de Overleaf con las figuras, informe de avance, póster y guía de estilo |
+| `referencias/` | Artículo de Pacheco *et al.* |
+| `videos/` | Videos de apoyo sobre el código y la fusión de los 18 IED |
 
-## Cómo correr el código
+Cada carpeta de pruebas tiene un README con qué se probó, cómo se evaluó y qué salió.
 
-Ver `codigo/README.md` y `codigo/requirements.txt`. El flujo del modelo extendido se ejecuta con
+## Resultado principal
 
-```
-python codigo/multi_ied/correr_todo.py --dataset-root "dataset/IEC61850SecurityDataset"
-```
+Evaluado con validación cruzada dejando un escenario fuera y 5 semillas, frente al mismo modelo restringido a los 4 IED de Pacheco *et al.*
 
-Algunos scripts tienen rutas de ejemplo con la ubicación original en Windows (`C:\Users\jaime\Desktop\TESIS_IELE\...`). Se pueden cambiar por la ruta local del repositorio.
+| | 4 IED de la Tabla II | 18 IED (modelo extendido) |
+|---|---|---|
+| Macro-F1 | 0,63 | **0,76** |
+| Eventos detectados (de 12) | 8,0 | **11,6** |
+| Falsas alarmas en operación normal | 48 % | **27 %** |
+
+LIED11, que no está en la selección de Pacheco *et al.*, es el único IED que registra tres de los nueve ataques. La mejora aparece solo cuando la red ve los IED juntos y alineados en el tiempo.
 
 ## Proyecto relacionado
 
-El proyecto de grado de Ingeniería Eléctrica (Sampled Values, banco *hardware-in-the-loop* y clasificación en vivo hacia el RTAC) está en un repositorio aparte.
+El proyecto de grado de Ingeniería Eléctrica (Sampled Values, banco *hardware-in-the-loop* y clasificación en vivo hacia el RTAC) está en [ProyectoDeGradoIELE](https://github.com/1121310/ProyectoDeGradoIELE).

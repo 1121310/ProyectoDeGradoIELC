@@ -17,7 +17,7 @@ tipos de evidencia, sin entrenar ningun modelo.
 Ademas se guardan los instantes (t_rel) en que aparece la evidencia, que
 03_experimentos.py usa para etiquetar ventanas por evento.
 
-Salidas en resultados/:
+Salidas en pruebas_propias/resultados/:
     mapa_evidencia.csv       una fila por (escenario, IED)
     mapa_evidencia.png       mapa de calor escenario x IED
     evidencia_eventos.json   IED con evidencia e intervalos de tiempo

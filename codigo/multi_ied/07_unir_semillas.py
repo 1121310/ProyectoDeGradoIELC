@@ -26,9 +26,8 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--semillas", type=int, nargs="+", default=[0, 1, 2, 3, 4])
     a = ap.parse_args()
-    raiz = K.RESULTADOS / "experimentos"
     grupos = defaultdict(dict)
-    for p in raiz.glob("*_s[0-9]*"):
+    for p in (q for raiz in K.dirs_experimentos() for q in raiz.glob("*_s[0-9]*")):
         m = re.fullmatch(r"(.*)_s(\d+)", p.name)
         if m and (p / "resumen.json").exists():
             grupos[m.group(1)][int(m.group(2))] = p

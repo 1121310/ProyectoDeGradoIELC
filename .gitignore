@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.vscode/
+.claude/
+*.code-workspace
+codigo/multi_ied/datos/

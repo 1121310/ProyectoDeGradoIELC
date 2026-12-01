@@ -16,7 +16,7 @@ Uso
     python crossval_loso.py --window 700 --start 300
     python crossval_loso.py --repeats 3        # promedia sobre 3 semillas
 
-Salida: results/loso_w<W>_s<S>/  con la matriz de confusión agregada, el
+Salida: pruebas_pacheco/resultados/loso_w<W>_s<S>/  con la matriz de confusión agregada, el
 accuracy por fold y el classification report global.
 """
 

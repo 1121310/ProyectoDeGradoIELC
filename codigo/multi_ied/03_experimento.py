@@ -14,7 +14,8 @@ Ejemplos:
     # Lista propia
     python multi_ied/03_experimento.py --conjunto LIED10,LIED11,LIED12
 
-Resultados en resultados/experimentos/<id>/ (resumen.json y predicciones.csv).
+Resultados en pruebas_conjuntas/resultados/experimentos/<id>/ si el experimento usa los IED
+de la Tabla II, y en pruebas_propias/resultados/experimentos/<id>/ en otro caso (resumen.json y predicciones.csv).
 """
 
 from __future__ import annotations
@@ -59,7 +60,7 @@ def main() -> int:
                  semillas=a.semillas, epocas=a.epocas,
                  representacion=a.representacion)
     print(f"Experimento {cfg.ident()}")
-    if (K.RESULTADOS / "experimentos" / cfg.ident() / "resumen.json").exists() and not a.forzar:
+    if (K.dir_experimento(cfg.ident()) / "resumen.json").exists() and not a.forzar:
         print("Ya existe. Usa --forzar para repetirlo.")
         return 0
     res = ejecutar(cfg)
@@ -74,7 +75,7 @@ def main() -> int:
     print("por escenario:")
     for e, v in m["por_escenario"].items():
         print(f"  {e:22s} {v}")
-    print(f"\nGuardado en {K.RESULTADOS / 'experimentos' / res['id']}")
+    print(f"\nGuardado en {K.dir_experimento(res['id'])}")
     return 0
 
 

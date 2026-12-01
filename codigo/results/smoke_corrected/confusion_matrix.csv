@@ -1,4 +1,0 @@
-,pred_Normal,pred_Disturbance,pred_Attack
-real_Normal,1,0,1
-real_Disturbance,2,0,0
-real_Attack,0,0,2

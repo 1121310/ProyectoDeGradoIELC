@@ -339,7 +339,7 @@ def metricas(pred: pd.DataFrame) -> dict:
 
 
 def guardar(res: dict) -> None:
-    out = K.RESULTADOS / "experimentos" / res["id"]
+    out = K.dir_experimento(res["id"])
     out.mkdir(parents=True, exist_ok=True)
     res["predicciones"].to_csv(out / "predicciones.csv", index=False)
     K.guardar_json({"config": res["config"], "metricas": res["metricas"],

@@ -1,136 +1,83 @@
-# Clasificador LSTM de eventos IEC 61850 GOOSE
+# Código
 
-Implementación auditable del primer clasificador del artículo incluido en este
-directorio. El pipeline distingue `Normal`, `Disturbance` y `Attack` a partir de
-`I_L1`, `I_L2`, `I_L3`, `stNum` y `sqNum`.
+Todo el código del proyecto. Los scripts de esta carpeta son la réplica de Pacheco *et al.* y la decodificación de GOOSE. `multi_ied/` contiene el modelo extendido con varios IED, que reutiliza el decodificador y la configuración de esta carpeta.
 
 ## Requisitos
 
-- Python 3.13
-- Dependencias fijadas en `requirements.txt`
-- Dataset `smartgridadsc/IEC61850SecurityDataset` disponible localmente
-
-```powershell
+```
 python -m pip install -r requirements.txt
-$env:IEC61850_DATASET_ROOT = "C:\ruta\IEC61850SecurityDataset"
+python -m pip install pandas
 ```
 
-## Flujo reproducible
+El dataset está en `dataset/IEC61850SecurityDataset/` del repositorio. Nunca se modifica.
 
-1. Inventariar y parsear los PCAP. El dataset fuente nunca se modifica.
+## Dónde se guarda cada cosa
 
-   ```powershell
-   python parse_goose.py --dataset-root $env:IEC61850_DATASET_ROOT
-   ```
+| Qué | Dónde |
+|---|---|
+| Trazas decodificadas de la línea base | `codigo/processed_data/` |
+| Inventario y auditoría de las trazas de ataque | `codigo/logs/` |
+| Resultados y modelos de la réplica | `pruebas_pacheco/resultados/` y `pruebas_pacheco/modelos/` |
+| Trazas de los 18 IED | `codigo/multi_ied/datos/` (se generan con el paso 1 y no se suben) |
+| Mapa de evidencia, sensibilidad, ranking y experimentos con IED fuera de la Tabla II | `pruebas_propias/resultados/` |
+| Experimentos con los IED de la Tabla II y comparaciones | `pruebas_conjuntas/resultados/` |
 
-2. Auditar las diferencias entre Attack y la captura Normal de referencia.
+## 1. Réplica de Pacheco et al.
 
-   ```powershell
-   python audit_muestras.py --dataset-root $env:IEC61850_DATASET_ROOT
-   ```
+Desde `codigo/`.
 
-3. Validar el reparto sin entrenar.
-
-   ```powershell
-   python diagnostics.py --split scenario --breve
-   ```
-
-4. Entrenar con escenarios completos separados.
-
-   ```powershell
-   python train_lstm.py --split scenario --run-id modelo_scenario
-   ```
-
-5. Reproducir exactamente la evaluación guardada.
-
-   ```powershell
-   python evaluate.py --run-id modelo_scenario
-   ```
-
-6. Obtener una estimación más robusta dejando un escenario fuera cada vez.
-
-   ```powershell
-   python crossval_loso.py --run-id loso_principal
-   ```
-
-## Reproducción del protocolo del paper
-
-El paper divide aleatoriamente 29 muestras. Esto mezcla IED del mismo escenario
-entre entrenamiento y validación y **no estima generalización**. Se conserva
-únicamente para contrastar el resultado publicado:
-
-```powershell
-python paper_reproduction.py --mode paper29 --balance oversample `
-  --run-id reproduccion_paper29
+```
+python parse_goose.py --dataset-root ../dataset/IEC61850SecurityDataset
+python audit_muestras.py --dataset-root ../dataset/IEC61850SecurityDataset
+python paper_reproduction.py --mode paper29 --balance oversample --seed 3 --start 0 --window 700 --run-id paper_100_seed3_start0
 ```
 
-Las hipótesis disponibles son:
+El primer comando decodifica las capturas de los 4 IED de la Tabla II. El segundo compara cada traza de ataque con la captura normal y guarda qué trazas difieren, que es lo que permite reconstruir las 29 muestras. El tercero reproduce el 100 %. Los barridos y las figuras están en `pruebas_pacheco/README.md`.
 
-- `full`: 34 muestras, Tabla II literal a nivel de captura.
-- `documented`: 28, IED involucrados según el README del dataset.
-- `paper29`: exige exactamente 29 usando diferencias verificadas por la auditoría.
-- `minimal`: 24, un PCAP por tipo de ataque y los dos IED Attack de Tabla II.
+Modos de selección de muestras de `paper_reproduction.py`
 
-La auditoría debe existir y corresponder a los mismos archivos PCAP. Sus hashes
-se verifican antes de entrenar.
+| Modo | Muestras |
+|---|---|
+| `paper29` | 29, las trazas de ataque de los 4 IED que difieren de la captura normal según la auditoría. Es el que reproduce el artículo |
+| `full` | 34, la Tabla II literal |
+| `documented` | 28, los IED involucrados según el README del dataset |
+| `minimal` | 24, una captura por tipo de ataque y los dos IED de ataque de la Tabla II |
 
-### Configuración que reproduce el 100 %
+## 2. Modelo extendido y comparaciones
 
-```powershell
-python paper_reproduction.py --mode paper29 --balance oversample `
-  --seed 3 --start 0 --window 700 --run-id paper_100_seed3_start0
+Desde `codigo/`. Corre todo, se puede interrumpir y retomar porque salta lo que ya tiene resultados.
+
+```
+python multi_ied/correr_todo.py --procesos 2 --dataset-root ../dataset/IEC61850SecurityDataset
 ```
 
-29 muestras, 23 de entrenamiento y 6 de validación, ventana de 700 paquetes
-desde el índice 0, arquitectura de la Tabla III, Adam, 20 épocas, batch 32 y
-balanceo de clases: accuracy de validación 1.0000, igual que la Figura 5 del
-paper. La semilla se encontró por búsqueda (`paper_grid.py`); otras semillas
-dan entre 0.50 y 0.83 con la misma configuración.
+Pasos, también ejecutables por separado
 
-## Figuras del paper
+| Paso | Script | Qué hace | Guarda en |
+|---|---|---|---|
+| 1 | `multi_ied/01_extraer_todos.py` | Extrae las trazas de los 18 IED en los 14 escenarios | `multi_ied/datos/` |
+| 2 | `multi_ied/02_mapa_evidencia.py` | Determina qué IED registran cada evento, sin entrenar | `pruebas_propias/` |
+| 3 | `multi_ied/06_sensibilidad_umbrales.py` | Recalcula el mapa con 40 variantes de umbrales y referencia | `pruebas_propias/` |
+| 4 | `multi_ied/03_experimento.py` | Entrena una configuración con una o varias semillas | `pruebas_propias/` o `pruebas_conjuntas/` según los IED |
+| 5 | `multi_ied/07_unir_semillas.py` | Une las semillas 0 a 4 de cada configuración | Junto a cada experimento |
+| 6 | `multi_ied/04_ranking_ied.py` | Un clasificador por cada IED | `pruebas_propias/` |
+| 7 | `multi_ied/05_comparar.py` | Tabla y figura que comparan todas las configuraciones | `pruebas_conjuntas/` |
+| 8 | `multi_ied/08_falsas_alarmas_posicion.py` | Falsas alarmas dentro y fuera de los primeros 70 s | `pruebas_conjuntas/` |
 
-```powershell
-python paper_grid.py --modos paper29 --balances oversample --seeds 0-7 `
-  --starts 0 --windows 100 200 300 400 500 600 700 800 900 1000 1100 1200 `
-  1300 1400 1500 1600 1700 1800 --out fig2_interval.csv
-python paper_grid.py --modos paper29 --balances oversample --seeds 0-7 `
-  --starts 0-1100:10 --windows 700 --out fig3_start.csv
-python paper_figures.py --fig2-csv results/fig2_interval.csv `
-  --fig3-csv results/fig3_start.csv --run results/paper_100_seed3_start0
+Ejemplos del paso 4
+
+```
+python multi_ied/03_experimento.py --modo fusion --conjunto todos --semillas 0 1 2 3 4
+python multi_ied/03_experimento.py --conjunto tabla_ii_clase --etiquetado escenario
+python multi_ied/03_experimento.py --modo fusion --conjunto todos --representacion diferencial
+python multi_ied/03_experimento.py --modo fusion --conjunto todos --ventana 120 --paso 60
+python multi_ied/03_experimento.py --modo fusion --conjunto LIED10,LIED11,LIED12
 ```
 
-`paper_grid.py` entrena en memoria y solo guarda una fila por punto; sirve para
-barrer miles de combinaciones. `paper_figures.py` dibuja las Figuras 2 a 5 en
-`results/figuras_paper/`. En las Figuras 2 y 3 la curva del paper es la de una
-sola configuración (semilla fija); alrededor se dibuja la dispersión entre
-semillas, que el paper no reporta.
+La batería completa son 33 configuraciones por 5 semillas. En un equipo de 2 núcleos con 2 procesos tarda unas 7,5 horas. `--rapido` corre una semilla con 3 épocas para probar que todo funciona, pero guarda con el mismo nombre que la corrida real, así que esos resultados se deben borrar antes de la corrida completa.
 
-## Rejillas
+## Pruebas unitarias
 
-```powershell
-python run_experiments.py --fase sweep --balance oversample
-python run_experiments.py --fase seeds --balance oversample `
-  --seeds 0 1 2 3 4 5 6 7 8 9 --starts 0 300 470 600
 ```
-
-Cada ejecución incorpora en su identidad todos los hiperparámetros, el hash del
-manifiesto, el hash de la auditoría y el hash del código. Una caché antigua o de
-otra configuración no se reutiliza. Los barridos son exploratorios: el mejor
-punto no debe presentarse como rendimiento sobre un test independiente.
-
-## Representación de datos
-
-Cada traza conserva los 1.800 paquetes GOOSE de un IED. Measurement aporta las
-corrientes; Status y Alarm reciben causalmente la última medición. Los paquetes
-anteriores a la primera Measurement usan esa primera medición para evitar ceros
-artificiales. `stNum/sqNum` pertenecen siempre al paquete actual y su continuidad
-se comprueba por `gocbRef`, nunca mezclando bloques de control.
-
-## Pruebas
-
-```powershell
-python -m unittest discover -v
+python -m pytest tests
 ```
-
-Los resultados de `results/` anteriores a la versión 2 del esquema no son
-comparables con esta implementación y deben regenerarse.

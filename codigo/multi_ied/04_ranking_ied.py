@@ -10,9 +10,9 @@ Uso:
     python multi_ied/04_ranking_ied.py --ieds LIED10 LIED11 UFIED
 
 Salidas:
-    resultados/ranking_ied.csv
-    resultados/ranking_ied.png
-    resultados/experimentos/traza_<IED>_.../   (un experimento por IED)
+    pruebas_propias/resultados/ranking_ied.csv
+    pruebas_propias/resultados/ranking_ied.png
+    pruebas_propias/resultados/experimentos/traza_<IED>_.../   (un experimento por IED)
 """
 
 from __future__ import annotations
@@ -45,7 +45,7 @@ def main() -> int:
     for ied in ieds:
         cfg = Config(modo="traza", conjunto=ied, etiquetado=a.etiquetado,
                      semillas=a.semillas, epocas=a.epocas)
-        dest = K.RESULTADOS / "experimentos" / cfg.ident() / "resumen.json"
+        dest = K.dir_experimento(cfg.ident()) / "resumen.json"
         if dest.exists():
             print(f"{ied}: ya existe, se reutiliza")
         else:

@@ -10,7 +10,7 @@ Este script recalcula el mapa con una rejilla de valores y compara cada
 variante con el mapa base (K_SIGMA=6, MIN_FRAC=0.01, referencia sin carga
 variable). No entrena modelos.
 
-Salidas en resultados/sensibilidad/:
+Salidas en pruebas_propias/resultados/sensibilidad/:
     sensibilidad_umbrales.csv   una fila por (variante, escenario)
     resumen_variantes.csv       una fila por variante
     sensibilidad_umbrales.png

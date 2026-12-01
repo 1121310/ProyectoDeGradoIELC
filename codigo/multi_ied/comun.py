@@ -1,9 +1,13 @@
 """
 comun.py - Utilidades compartidas del estudio multi-IED.
 
-Todo lo que produce este estudio vive dentro de multi_ied/ (datos, resultados
-y figuras). No escribe nada en processed_data/, results/ ni models/ del
-proyecto principal, para no mezclar la linea base con la extension.
+Los datos extraidos viven en multi_ied/datos/. Los resultados se guardan en
+dos carpetas del repositorio:
+  * pruebas_propias/resultados/    -> mapa de evidencia, sensibilidad, ranking por
+                                      IED y experimentos con IED fuera de la Tabla II
+  * pruebas_conjuntas/resultados/  -> experimentos con los IED de la Tabla II de
+                                      Pacheco et al. y comparaciones entre ambos enfoques
+No escribe en pruebas_pacheco/, para no mezclar la replica con la extension.
 
 Reutiliza del proyecto principal (carpeta padre):
   * parse_goose.parsear_escenario  -> decodificacion GOOSE ya validada
@@ -29,7 +33,21 @@ import config as C  # noqa: E402
 DATOS = AQUI / "datos"
 TRAZAS = DATOS / "trazas"                 # un CSV por (escenario, IED)
 MANIFEST = DATOS / "manifest.json"
-RESULTADOS = AQUI / "resultados"
+RAIZ = PADRE.parent                       # raiz del repositorio
+PROPIAS = RAIZ / "pruebas_propias" / "resultados"
+CONJUNTAS = RAIZ / "pruebas_conjuntas" / "resultados"
+RESULTADOS = PROPIAS                      # mapa de evidencia, sensibilidad y ranking
+
+
+def dir_experimento(ident: str) -> Path:
+    """Carpeta de un experimento. Los que usan los IED de la Tabla II van a
+    pruebas_conjuntas/ y el resto a pruebas_propias/."""
+    base = CONJUNTAS if "_tabla_ii_" in ident else PROPIAS
+    return base / "experimentos" / ident
+
+
+def dirs_experimentos() -> list[Path]:
+    return [PROPIAS / "experimentos", CONJUNTAS / "experimentos"]
 
 # Captura de referencia para comparar cada traza con su operacion normal.
 ESC_REFERENCIA = "Normal/No_Variable_Loading/Normal"
@@ -46,7 +64,7 @@ CLASES = list(C.CLASS_NAMES)             # Normal, Disturbance, Attack
 
 
 def asegurar_dirs() -> None:
-    for d in (DATOS, TRAZAS, RESULTADOS):
+    for d in (DATOS, TRAZAS, PROPIAS, CONJUNTAS):
         d.mkdir(parents=True, exist_ok=True)
 
 

@@ -1,7 +1,0 @@
-scenario,ied,class,start,real,predicho,acierto
-Attack/Message Suppression (MS)/AS1,LIED10,Attack,0,Attack,Attack,True
-Attack/Message Suppression (MS)/AS1,LIED12,Attack,0,Attack,Attack,True
-Disturbance/Breaker Failure/BreakFailure,LIED21,Disturbance,0,Disturbance,Attack,False
-Disturbance/Busbar Protection/BusbarProtection,LIED22,Disturbance,0,Disturbance,Attack,False
-Normal/No_Variable_Loading/Normal,LIED21,Normal,0,Normal,Attack,False
-Normal/Variable_Loading/VariableLoad,LIED12,Normal,0,Normal,Disturbance,False

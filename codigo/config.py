@@ -26,8 +26,10 @@ DATASET_ROOT_DEFAULT = os.environ.get(DATASET_ROOT_ENV)  # None si no está
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 PROCESSED_DIR = PROJECT_ROOT / "processed_data"
-MODELS_DIR = PROJECT_ROOT / "models"
-RESULTS_DIR = PROJECT_ROOT / "results"
+# Resultados y modelos de la réplica de Pacheco et al. (carpeta pruebas_pacheco/ del repositorio)
+REPO_ROOT = PROJECT_ROOT.parent
+MODELS_DIR = REPO_ROOT / "pruebas_pacheco" / "modelos"
+RESULTS_DIR = REPO_ROOT / "pruebas_pacheco" / "resultados"
 LOGS_DIR = PROJECT_ROOT / "logs"
 
 RECORDS_DIR = PROCESSED_DIR / "records"          # un CSV por (escenario, IED)

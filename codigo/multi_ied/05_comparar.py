@@ -1,14 +1,14 @@
 """
 05_comparar.py - Tabla y figura comparando los experimentos guardados.
 
-Lee resultados/experimentos/*<sufijo>/resumen.json (por defecto los de 5
+Lee pruebas_propias/ y pruebas_conjuntas/resultados/experimentos/*<sufijo>/resumen.json (por defecto los de 5
 semillas, _s0-1-2-3-4), excepto los de un solo IED, que van en el ranking.
 Reporta media y desviacion entre semillas.
 
 Salidas:
-    resultados/comparacion.csv
-    resultados/comparacion.png
-    resultados/deteccion_por_escenario.csv   (fraccion de semillas que detectan
+    pruebas_conjuntas/resultados/comparacion.csv
+    pruebas_conjuntas/resultados/comparacion.png
+    pruebas_conjuntas/resultados/deteccion_por_escenario.csv   (fraccion de semillas que detectan
                                               cada evento; en Normal, falsas alarmas)
 
 Uso:
@@ -52,7 +52,7 @@ def main() -> int:
     a = ap.parse_args()
 
     filas, det = [], []
-    for p in sorted((K.RESULTADOS / "experimentos").glob(f"*{a.sufijo}/resumen.json")):
+    for p in sorted((q for d in K.dirs_experimentos() for q in d.glob(f"*{a.sufijo}/resumen.json")), key=lambda p: p.parent.name):
         r = json.load(open(p, encoding="utf-8"))
         c, m = r["config"], r["metricas"]
         if c["conjunto"] not in NOMBRES and "," not in c["conjunto"]:
@@ -87,11 +87,11 @@ def main() -> int:
     if not filas:
         raise SystemExit("No hay experimentos. Corre antes 03_experimento.py y 07_unir_semillas.py")
     df = pd.DataFrame(filas).sort_values("macro_f1", ascending=False)
-    df.to_csv(K.RESULTADOS / "comparacion.csv", index=False)
+    df.to_csv(K.CONJUNTAS / "comparacion.csv", index=False)
     D = pd.DataFrame(det).pivot(index="escenario", columns="experimento", values="valor")
     orden = [e for c in K.CLASES for e in pd.DataFrame(det).query("clase == @c").escenario.unique()]
     D = D.loc[[e for e in dict.fromkeys(orden) if e in D.index]]
-    D.to_csv(K.RESULTADOS / "deteccion_por_escenario.csv")
+    D.to_csv(K.CONJUNTAS / "deteccion_por_escenario.csv")
     dibujar(df)
     pd.set_option("display.width", 250)
     cols = ["experimento", "macro_f1", "macro_f1_std", "eventos_detectados",
@@ -136,7 +136,7 @@ def dibujar(df: pd.DataFrame) -> None:
     fig.suptitle(f"Comparación de conjuntos de IED (validación dejando un escenario fuera; "
                  f"media ± desviación, {n} semilla{'s' if n > 1 else ''})")
     fig.tight_layout()
-    fig.savefig(K.RESULTADOS / "comparacion.png", dpi=160)
+    fig.savefig(K.CONJUNTAS / "comparacion.png", dpi=160)
     plt.close(fig)
 
 

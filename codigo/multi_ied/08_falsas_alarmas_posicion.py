@@ -15,8 +15,8 @@ en la zona del evento, su error se debe a la ambiguedad del dataset y no a
 la operacion normal en si.
 
 Salidas:
-    resultados/falsas_alarmas_posicion.csv
-    resultados/falsas_alarmas_posicion.png
+    pruebas_conjuntas/resultados/falsas_alarmas_posicion.csv
+    pruebas_conjuntas/resultados/falsas_alarmas_posicion.png
 """
 
 from __future__ import annotations
@@ -58,7 +58,7 @@ def main() -> int:
     a = ap.parse_args()
     import re
     dirs = []
-    for d in sorted((K.RESULTADOS / "experimentos").glob(f"*{a.sufijo}")):
+    for d in sorted((q for r in K.dirs_experimentos() for q in r.glob(f"*{a.sufijo}")), key=lambda p: p.name):
         if not (d / "resumen.json").exists():
             continue
         conj = json.load(open(d / "resumen.json", encoding="utf-8"))["config"]["conjunto"]
@@ -69,7 +69,7 @@ def main() -> int:
     if not filas:
         raise SystemExit("No hay experimentos con ese sufijo.")
     df = pd.DataFrame(filas)
-    df.to_csv(K.RESULTADOS / "falsas_alarmas_posicion.csv", index=False)
+    df.to_csv(K.CONJUNTAS / "falsas_alarmas_posicion.csv", index=False)
     pd.set_option("display.width", 220)
     print(df.round(3).to_string(index=False))
     dibujar(df)
@@ -100,7 +100,7 @@ def dibujar(df: pd.DataFrame) -> None:
     fig.colorbar(im, ax=ax, label="Fracción de ventanas Normal clasificadas como evento")
     ax.set_title("Falsas alarmas en operación normal según la posición de la ventana")
     fig.tight_layout()
-    fig.savefig(K.RESULTADOS / "falsas_alarmas_posicion.png", dpi=150)
+    fig.savefig(K.CONJUNTAS / "falsas_alarmas_posicion.png", dpi=150)
     plt.close(fig)
 
 

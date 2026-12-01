@@ -14,8 +14,8 @@ media ±1σ, para no ocultar la varianza real del experimento.
 
 Uso
 ---
-    python paper_figures.py --fig2-csv results/fig2_interval.csv \
-        --fig3-csv results/fig3_start.csv --run results/paper_100_seed3_start0
+    python paper_figures.py --fig2-csv ../pruebas_pacheco/resultados/fig2_interval.csv \
+        --fig3-csv ../pruebas_pacheco/resultados/fig3_start_final.csv --run ../pruebas_pacheco/resultados/paper_100_seed3_start0
 """
 
 from __future__ import annotations
@@ -183,7 +183,7 @@ def main() -> int:
     ap.add_argument("--fig2-csv", type=Path)
     ap.add_argument("--fig3-csv", type=Path)
     ap.add_argument("--run", type=Path,
-                    help="directorio de results/<run-id> para las Fig. 4 y 5")
+                    help="directorio de pruebas_pacheco/resultados/<run-id> para las Fig. 4 y 5")
     ap.add_argument("--out-dir", type=Path, default=C.RESULTS_DIR / "figuras_paper")
     ap.add_argument("--estilo", choices=["paper", "auditoria"],
                     default="auditoria",
