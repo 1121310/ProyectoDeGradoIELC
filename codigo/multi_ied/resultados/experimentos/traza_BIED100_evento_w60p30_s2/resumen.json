@@ -1,0 +1,278 @@
+{
+  "config": {
+    "modo": "traza",
+    "conjunto": "BIED100",
+    "etiquetado": "evento",
+    "ventana": 60,
+    "paso": 30,
+    "con_tasa": true,
+    "incluir_dos_composite": true,
+    "semillas": [
+      2
+    ],
+    "epocas": 20,
+    "lote": 32,
+    "representacion": "absoluta"
+  },
+  "metricas": {
+    "n_ventanas": 281,
+    "accuracy": 0.8647686832740213,
+    "macro_f1": 0.511080586080586,
+    "recall": {
+      "Normal": 0.8637992831541219,
+      "Disturbance": 1.0,
+      "Attack": null
+    },
+    "precision": {
+      "Normal": 1.0,
+      "Disturbance": 0.05,
+      "Attack": 0.0
+    },
+    "f1": {
+      "Normal": 0.926923076923077,
+      "Disturbance": 0.09523809523809523,
+      "Attack": 0.0
+    },
+    "matriz_confusion": [
+      [
+        241,
+        38,
+        0
+      ],
+      [
+        0,
+        2,
+        0
+      ],
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "por_escenario": {
+      "CompositeAttack": {
+        "clase": "Attack",
+        "recall_evento": null,
+        "detectado": false
+      },
+      "DM/AS1": {
+        "clase": "Attack",
+        "recall_evento": null,
+        "detectado": false
+      },
+      "DM/AS2": {
+        "clase": "Attack",
+        "recall_evento": null,
+        "detectado": false
+      },
+      "DM/AS3": {
+        "clase": "Attack",
+        "recall_evento": null,
+        "detectado": false
+      },
+      "DoS/AS1": {
+        "clase": "Attack",
+        "recall_evento": null,
+        "detectado": false
+      },
+      "MS/AS1": {
+        "clase": "Attack",
+        "recall_evento": null,
+        "detectado": false
+      },
+      "MS/AS2": {
+        "clase": "Attack",
+        "recall_evento": null,
+        "detectado": false
+      },
+      "MS/AS3": {
+        "clase": "Attack",
+        "recall_evento": null,
+        "detectado": false
+      },
+      "MS/AS4": {
+        "clase": "Attack",
+        "recall_evento": null,
+        "detectado": false
+      },
+      "BreakFailure": {
+        "clase": "Disturbance",
+        "recall_evento": 1.0,
+        "detectado": true
+      },
+      "BusbarProtection": {
+        "clase": "Disturbance",
+        "recall_evento": 1.0,
+        "detectado": true
+      },
+      "UnderFrequency": {
+        "clase": "Disturbance",
+        "recall_evento": null,
+        "detectado": false
+      },
+      "No_Variable_Loading": {
+        "clase": "Normal",
+        "falsas_alarmas": 0.0
+      },
+      "Variable_Loading": {
+        "clase": "Normal",
+        "falsas_alarmas": 0.0
+      }
+    }
+  },
+  "resumen_semillas": {
+    "n_semillas": 1,
+    "macro_f1": {
+      "media": 0.511080586080586,
+      "std": 0.0,
+      "min": 0.511080586080586,
+      "max": 0.511080586080586
+    },
+    "accuracy": {
+      "media": 0.8647686832740213,
+      "std": 0.0,
+      "min": 0.8647686832740213,
+      "max": 0.8647686832740213
+    },
+    "recall_Normal": {
+      "media": 0.8637992831541219,
+      "std": 0.0,
+      "min": 0.8637992831541219,
+      "max": 0.8637992831541219
+    },
+    "recall_Disturbance": {
+      "media": 1.0,
+      "std": 0.0,
+      "min": 1.0,
+      "max": 1.0
+    },
+    "eventos_detectados": {
+      "media": 2.0,
+      "std": 0.0,
+      "min": 2.0,
+      "max": 2.0
+    },
+    "eventos_total": {
+      "media": 12.0,
+      "std": 0.0,
+      "min": 12.0,
+      "max": 12.0
+    },
+    "falsas_alarmas_normal": {
+      "media": 0.0,
+      "std": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    }
+  },
+  "metricas_por_semilla": {
+    "2": {
+      "n_ventanas": 281,
+      "accuracy": 0.8647686832740213,
+      "macro_f1": 0.511080586080586,
+      "recall": {
+        "Normal": 0.8637992831541219,
+        "Disturbance": 1.0,
+        "Attack": null
+      },
+      "precision": {
+        "Normal": 1.0,
+        "Disturbance": 0.05,
+        "Attack": 0.0
+      },
+      "f1": {
+        "Normal": 0.926923076923077,
+        "Disturbance": 0.09523809523809523,
+        "Attack": 0.0
+      },
+      "matriz_confusion": [
+        [
+          241,
+          38,
+          0
+        ],
+        [
+          0,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "por_escenario": {
+        "CompositeAttack": {
+          "clase": "Attack",
+          "recall_evento": null,
+          "detectado": false
+        },
+        "DM/AS1": {
+          "clase": "Attack",
+          "recall_evento": null,
+          "detectado": false
+        },
+        "DM/AS2": {
+          "clase": "Attack",
+          "recall_evento": null,
+          "detectado": false
+        },
+        "DM/AS3": {
+          "clase": "Attack",
+          "recall_evento": null,
+          "detectado": false
+        },
+        "DoS/AS1": {
+          "clase": "Attack",
+          "recall_evento": null,
+          "detectado": false
+        },
+        "MS/AS1": {
+          "clase": "Attack",
+          "recall_evento": null,
+          "detectado": false
+        },
+        "MS/AS2": {
+          "clase": "Attack",
+          "recall_evento": null,
+          "detectado": false
+        },
+        "MS/AS3": {
+          "clase": "Attack",
+          "recall_evento": null,
+          "detectado": false
+        },
+        "MS/AS4": {
+          "clase": "Attack",
+          "recall_evento": null,
+          "detectado": false
+        },
+        "BreakFailure": {
+          "clase": "Disturbance",
+          "recall_evento": 1.0,
+          "detectado": true
+        },
+        "BusbarProtection": {
+          "clase": "Disturbance",
+          "recall_evento": 1.0,
+          "detectado": true
+        },
+        "UnderFrequency": {
+          "clase": "Disturbance",
+          "recall_evento": null,
+          "detectado": false
+        },
+        "No_Variable_Loading": {
+          "clase": "Normal",
+          "falsas_alarmas": 0.0
+        },
+        "Variable_Loading": {
+          "clase": "Normal",
+          "falsas_alarmas": 0.0
+        }
+      }
+    }
+  }
+}

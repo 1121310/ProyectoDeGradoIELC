@@ -1,0 +1,8 @@
+experimento,id,macro_f1,accuracy,recall_Normal,recall_Disturbance,recall_Attack,eventos_detectados,falsas_alarmas_normal
+fusion | Los 18 IED | evento,fusion_todos_evento_w60p30_s0,0.772,0.874,0.844,1.0,0.8,12/12,0.375
+fusion | IED con evidencia | evento,fusion_evidencia_evento_w60p30_s0,0.691,0.805,0.844,0.667,0.8,11/12,0.375
+fusion | Tabla II (4 IED) | evento,fusion_tabla_ii_evento_w60p30_s0,0.621,0.758,0.781,0.667,0.818,8/12,0.455
+traza | Tabla II por clase | escenario,traza_tabla_ii_clase_escenario_w60p30_s0,0.61,0.733,0.146,0.733,1.0,12/12,0.851
+traza | Tabla II (4 IED) | evento,traza_tabla_ii_evento_w60p30_s0,0.545,0.722,0.73,0.683,0.867,9/12,0.576
+traza | Los 18 IED | evento,traza_todos_evento_w60p30_s0,0.404,0.641,0.661,0.523,0.895,12/12,0.446
+traza | IED con evidencia | evento,traza_evidencia_evento_w60p30_s0,0.395,0.639,0.661,0.501,0.895,12/12,0.446

@@ -1,0 +1,41 @@
+referencia,K_SIGMA,MIN_FRAC,es_base,escenarios_identicos_a_base,jaccard_medio,pares_con_evidencia,ieds_que_ven_ataques,eventos_sin_ied_tabla_ii,LIED11_unico_en_DM2_y_Composite
+No_Variable_Loading,3.0,0.005,False,12/12,1.0,57,LIED10 LIED11 LIED12 LIED22,CompositeAttack DM/AS2,True
+No_Variable_Loading,3.0,0.01,False,12/12,1.0,57,LIED10 LIED11 LIED12 LIED22,CompositeAttack DM/AS2,True
+No_Variable_Loading,3.0,0.02,False,12/12,1.0,57,LIED10 LIED11 LIED12 LIED22,CompositeAttack DM/AS2,True
+No_Variable_Loading,3.0,0.05,False,12/12,1.0,57,LIED10 LIED11 LIED12 LIED22,CompositeAttack DM/AS2,True
+No_Variable_Loading,4.0,0.005,False,12/12,1.0,57,LIED10 LIED11 LIED12 LIED22,CompositeAttack DM/AS2,True
+No_Variable_Loading,4.0,0.01,False,12/12,1.0,57,LIED10 LIED11 LIED12 LIED22,CompositeAttack DM/AS2,True
+No_Variable_Loading,4.0,0.02,False,12/12,1.0,57,LIED10 LIED11 LIED12 LIED22,CompositeAttack DM/AS2,True
+No_Variable_Loading,4.0,0.05,False,12/12,1.0,57,LIED10 LIED11 LIED12 LIED22,CompositeAttack DM/AS2,True
+No_Variable_Loading,6.0,0.005,False,12/12,1.0,57,LIED10 LIED11 LIED12 LIED22,CompositeAttack DM/AS2,True
+No_Variable_Loading,6.0,0.01,True,12/12,1.0,57,LIED10 LIED11 LIED12 LIED22,CompositeAttack DM/AS2,True
+No_Variable_Loading,6.0,0.02,False,12/12,1.0,57,LIED10 LIED11 LIED12 LIED22,CompositeAttack DM/AS2,True
+No_Variable_Loading,6.0,0.05,False,12/12,1.0,57,LIED10 LIED11 LIED12 LIED22,CompositeAttack DM/AS2,True
+No_Variable_Loading,8.0,0.005,False,12/12,1.0,57,LIED10 LIED11 LIED12 LIED22,CompositeAttack DM/AS2,True
+No_Variable_Loading,8.0,0.01,False,12/12,1.0,57,LIED10 LIED11 LIED12 LIED22,CompositeAttack DM/AS2,True
+No_Variable_Loading,8.0,0.02,False,12/12,1.0,57,LIED10 LIED11 LIED12 LIED22,CompositeAttack DM/AS2,True
+No_Variable_Loading,8.0,0.05,False,12/12,1.0,57,LIED10 LIED11 LIED12 LIED22,CompositeAttack DM/AS2,True
+No_Variable_Loading,10.0,0.005,False,12/12,1.0,57,LIED10 LIED11 LIED12 LIED22,CompositeAttack DM/AS2,True
+No_Variable_Loading,10.0,0.01,False,12/12,1.0,57,LIED10 LIED11 LIED12 LIED22,CompositeAttack DM/AS2,True
+No_Variable_Loading,10.0,0.02,False,12/12,1.0,57,LIED10 LIED11 LIED12 LIED22,CompositeAttack DM/AS2,True
+No_Variable_Loading,10.0,0.05,False,12/12,1.0,57,LIED10 LIED11 LIED12 LIED22,CompositeAttack DM/AS2,True
+Variable_Loading,3.0,0.005,False,0/12,0.623,52,LIED10 LIED11 LIED12 LIED22 LIED41,CompositeAttack DM/AS2 UnderFrequency,True
+Variable_Loading,3.0,0.01,False,0/12,0.623,52,LIED10 LIED11 LIED12 LIED22 LIED41,CompositeAttack DM/AS2 UnderFrequency,True
+Variable_Loading,3.0,0.02,False,0/12,0.623,52,LIED10 LIED11 LIED12 LIED22 LIED41,CompositeAttack DM/AS2 UnderFrequency,True
+Variable_Loading,3.0,0.05,False,0/12,0.623,52,LIED10 LIED11 LIED12 LIED22 LIED41,CompositeAttack DM/AS2 UnderFrequency,True
+Variable_Loading,4.0,0.005,False,0/12,0.623,52,LIED10 LIED11 LIED12 LIED22 LIED41,CompositeAttack DM/AS2 UnderFrequency,True
+Variable_Loading,4.0,0.01,False,0/12,0.623,52,LIED10 LIED11 LIED12 LIED22 LIED41,CompositeAttack DM/AS2 UnderFrequency,True
+Variable_Loading,4.0,0.02,False,0/12,0.623,52,LIED10 LIED11 LIED12 LIED22 LIED41,CompositeAttack DM/AS2 UnderFrequency,True
+Variable_Loading,4.0,0.05,False,0/12,0.623,52,LIED10 LIED11 LIED12 LIED22 LIED41,CompositeAttack DM/AS2 UnderFrequency,True
+Variable_Loading,6.0,0.005,False,9/12,0.89,37,LIED10 LIED11 LIED12 LIED22,CompositeAttack DM/AS2 UnderFrequency,True
+Variable_Loading,6.0,0.01,False,9/12,0.89,37,LIED10 LIED11 LIED12 LIED22,CompositeAttack DM/AS2 UnderFrequency,True
+Variable_Loading,6.0,0.02,False,9/12,0.89,37,LIED10 LIED11 LIED12 LIED22,CompositeAttack DM/AS2 UnderFrequency,True
+Variable_Loading,6.0,0.05,False,9/12,0.89,37,LIED10 LIED11 LIED12 LIED22,CompositeAttack DM/AS2 UnderFrequency,True
+Variable_Loading,8.0,0.005,False,9/12,0.864,33,LIED10 LIED11 LIED12 LIED22,CompositeAttack DM/AS2 UnderFrequency,True
+Variable_Loading,8.0,0.01,False,9/12,0.864,33,LIED10 LIED11 LIED12 LIED22,CompositeAttack DM/AS2 UnderFrequency,True
+Variable_Loading,8.0,0.02,False,9/12,0.864,33,LIED10 LIED11 LIED12 LIED22,CompositeAttack DM/AS2 UnderFrequency,True
+Variable_Loading,8.0,0.05,False,9/12,0.864,33,LIED10 LIED11 LIED12 LIED22,CompositeAttack DM/AS2 UnderFrequency,True
+Variable_Loading,10.0,0.005,False,9/12,0.864,33,LIED10 LIED11 LIED12 LIED22,CompositeAttack DM/AS2 UnderFrequency,True
+Variable_Loading,10.0,0.01,False,9/12,0.864,33,LIED10 LIED11 LIED12 LIED22,CompositeAttack DM/AS2 UnderFrequency,True
+Variable_Loading,10.0,0.02,False,9/12,0.864,33,LIED10 LIED11 LIED12 LIED22,CompositeAttack DM/AS2 UnderFrequency,True
+Variable_Loading,10.0,0.05,False,9/12,0.864,33,LIED10 LIED11 LIED12 LIED22,CompositeAttack DM/AS2 UnderFrequency,True

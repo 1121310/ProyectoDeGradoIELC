@@ -1,0 +1,171 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1787764496.278377   27048 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1787764496.278399   26312 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1787764496.278378   18912 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1787764496.278443   24676 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1787764496.278400   17044 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1787764496.278385   18792 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1787764496.278395   29448 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1787764509.810856   27048 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1787764509.810869   26312 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1787764509.810916   18792 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1787764509.810865   24676 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1787764509.810867   18912 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1787764509.810864   29448 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1787764509.810865   17044 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING:tensorflow:TensorFlow GPU support is not available on native Windows for TensorFlow >= 2.11. Even if CUDA/cuDNN are installed, GPU will not be used. Please use WSL2 or the TensorFlow-DirectML plugin.
+WARNING:tensorflow:TensorFlow GPU support is not available on native Windows for TensorFlow >= 2.11. Even if CUDA/cuDNN are installed, GPU will not be used. Please use WSL2 or the TensorFlow-DirectML plugin.
+WARNING:tensorflow:TensorFlow GPU support is not available on native Windows for TensorFlow >= 2.11. Even if CUDA/cuDNN are installed, GPU will not be used. Please use WSL2 or the TensorFlow-DirectML plugin.
+WARNING:tensorflow:TensorFlow GPU support is not available on native Windows for TensorFlow >= 2.11. Even if CUDA/cuDNN are installed, GPU will not be used. Please use WSL2 or the TensorFlow-DirectML plugin.
+WARNING:tensorflow:TensorFlow GPU support is not available on native Windows for TensorFlow >= 2.11. Even if CUDA/cuDNN are installed, GPU will not be used. Please use WSL2 or the TensorFlow-DirectML plugin.
+WARNING:tensorflow:TensorFlow GPU support is not available on native Windows for TensorFlow >= 2.11. Even if CUDA/cuDNN are installed, GPU will not be used. Please use WSL2 or the TensorFlow-DirectML plugin.
+WARNING:tensorflow:TensorFlow GPU support is not available on native Windows for TensorFlow >= 2.11. Even if CUDA/cuDNN are installed, GPU will not be used. Please use WSL2 or the TensorFlow-DirectML plugin.
+WARNING:tensorflow:From C:\Users\jaime\AppData\Local\Programs\Python\Python313\Lib\site-packages\keras\src\backend\common\global_state.py:82: The name tf.reset_default_graph is deprecated. Please use tf.compat.v1.reset_default_graph instead.
+
+WARNING:tensorflow:From C:\Users\jaime\AppData\Local\Programs\Python\Python313\Lib\site-packages\keras\src\backend\common\global_state.py:82: The name tf.reset_default_graph is deprecated. Please use tf.compat.v1.reset_default_graph instead.
+
+WARNING:tensorflow:From C:\Users\jaime\AppData\Local\Programs\Python\Python313\Lib\site-packages\keras\src\backend\common\global_state.py:82: The name tf.reset_default_graph is deprecated. Please use tf.compat.v1.reset_default_graph instead.
+
+WARNING:tensorflow:From C:\Users\jaime\AppData\Local\Programs\Python\Python313\Lib\site-packages\keras\src\backend\common\global_state.py:82: The name tf.reset_default_graph is deprecated. Please use tf.compat.v1.reset_default_graph instead.
+
+WARNING:tensorflow:From C:\Users\jaime\AppData\Local\Programs\Python\Python313\Lib\site-packages\keras\src\backend\common\global_state.py:82: The name tf.reset_default_graph is deprecated. Please use tf.compat.v1.reset_default_graph instead.
+
+WARNING:tensorflow:From C:\Users\jaime\AppData\Local\Programs\Python\Python313\Lib\site-packages\keras\src\backend\common\global_state.py:82: The name tf.reset_default_graph is deprecated. Please use tf.compat.v1.reset_default_graph instead.
+
+WARNING:tensorflow:From C:\Users\jaime\AppData\Local\Programs\Python\Python313\Lib\site-packages\keras\src\backend\common\global_state.py:82: The name tf.reset_default_graph is deprecated. Please use tf.compat.v1.reset_default_graph instead.
+
+888 puntos | 7 workers | salida C:\Users\jaime\Desktop\TESIS_IELE\code\results\fig3_start.csv
+[25/888] perfectos=0 | ETA 87.0 min
+WARNING:tensorflow:5 out of the last 5 calls to <function TensorFlowTrainer.make_predict_function.<locals>.one_step_on_data_distributed at 0x000001FC04D65C60> triggered tf.function retracing. Tracing is expensive and the excessive number of tracings could be due to (1) creating @tf.function repeatedly in a loop, (2) passing tensors with different shapes, (3) passing Python objects instead of tensors. For (1), please define your @tf.function outside of the loop. For (2), @tf.function has reduce_retracing=True option that can avoid unnecessary retracing. For (3), please refer to https://www.tensorflow.org/guide/function#controlling_retracing and https://www.tensorflow.org/api_docs/python/tf/function for  more details.
+WARNING:tensorflow:5 out of the last 5 calls to <function TensorFlowTrainer.make_predict_function.<locals>.one_step_on_data_distributed at 0x000002633E495C60> triggered tf.function retracing. Tracing is expensive and the excessive number of tracings could be due to (1) creating @tf.function repeatedly in a loop, (2) passing tensors with different shapes, (3) passing Python objects instead of tensors. For (1), please define your @tf.function outside of the loop. For (2), @tf.function has reduce_retracing=True option that can avoid unnecessary retracing. For (3), please refer to https://www.tensorflow.org/guide/function#controlling_retracing and https://www.tensorflow.org/api_docs/python/tf/function for  more details.
+WARNING:tensorflow:5 out of the last 5 calls to <function TensorFlowTrainer.make_predict_function.<locals>.one_step_on_data_distributed at 0x000002A5253A5C60> triggered tf.function retracing. Tracing is expensive and the excessive number of tracings could be due to (1) creating @tf.function repeatedly in a loop, (2) passing tensors with different shapes, (3) passing Python objects instead of tensors. For (1), please define your @tf.function outside of the loop. For (2), @tf.function has reduce_retracing=True option that can avoid unnecessary retracing. For (3), please refer to https://www.tensorflow.org/guide/function#controlling_retracing and https://www.tensorflow.org/api_docs/python/tf/function for  more details.
+WARNING:tensorflow:5 out of the last 5 calls to <function TensorFlowTrainer.make_predict_function.<locals>.one_step_on_data_distributed at 0x0000024BE6405C60> triggered tf.function retracing. Tracing is expensive and the excessive number of tracings could be due to (1) creating @tf.function repeatedly in a loop, (2) passing tensors with different shapes, (3) passing Python objects instead of tensors. For (1), please define your @tf.function outside of the loop. For (2), @tf.function has reduce_retracing=True option that can avoid unnecessary retracing. For (3), please refer to https://www.tensorflow.org/guide/function#controlling_retracing and https://www.tensorflow.org/api_docs/python/tf/function for  more details.
+WARNING:tensorflow:5 out of the last 5 calls to <function TensorFlowTrainer.make_predict_function.<locals>.one_step_on_data_distributed at 0x000002282C1D5C60> triggered tf.function retracing. Tracing is expensive and the excessive number of tracings could be due to (1) creating @tf.function repeatedly in a loop, (2) passing tensors with different shapes, (3) passing Python objects instead of tensors. For (1), please define your @tf.function outside of the loop. For (2), @tf.function has reduce_retracing=True option that can avoid unnecessary retracing. For (3), please refer to https://www.tensorflow.org/guide/function#controlling_retracing and https://www.tensorflow.org/api_docs/python/tf/function for  more details.
+WARNING:tensorflow:5 out of the last 5 calls to <function TensorFlowTrainer.make_predict_function.<locals>.one_step_on_data_distributed at 0x00000257B6685C60> triggered tf.function retracing. Tracing is expensive and the excessive number of tracings could be due to (1) creating @tf.function repeatedly in a loop, (2) passing tensors with different shapes, (3) passing Python objects instead of tensors. For (1), please define your @tf.function outside of the loop. For (2), @tf.function has reduce_retracing=True option that can avoid unnecessary retracing. For (3), please refer to https://www.tensorflow.org/guide/function#controlling_retracing and https://www.tensorflow.org/api_docs/python/tf/function for  more details.
+WARNING:tensorflow:5 out of the last 5 calls to <function TensorFlowTrainer.make_predict_function.<locals>.one_step_on_data_distributed at 0x000001DEDCFD5C60> triggered tf.function retracing. Tracing is expensive and the excessive number of tracings could be due to (1) creating @tf.function repeatedly in a loop, (2) passing tensors with different shapes, (3) passing Python objects instead of tensors. For (1), please define your @tf.function outside of the loop. For (2), @tf.function has reduce_retracing=True option that can avoid unnecessary retracing. For (3), please refer to https://www.tensorflow.org/guide/function#controlling_retracing and https://www.tensorflow.org/api_docs/python/tf/function for  more details.
+WARNING:tensorflow:6 out of the last 6 calls to <function TensorFlowTrainer.make_predict_function.<locals>.one_step_on_data_distributed at 0x000001FC1CE362A0> triggered tf.function retracing. Tracing is expensive and the excessive number of tracings could be due to (1) creating @tf.function repeatedly in a loop, (2) passing tensors with different shapes, (3) passing Python objects instead of tensors. For (1), please define your @tf.function outside of the loop. For (2), @tf.function has reduce_retracing=True option that can avoid unnecessary retracing. For (3), please refer to https://www.tensorflow.org/guide/function#controlling_retracing and https://www.tensorflow.org/api_docs/python/tf/function for  more details.
+WARNING:tensorflow:6 out of the last 6 calls to <function TensorFlowTrainer.make_predict_function.<locals>.one_step_on_data_distributed at 0x000002635FC862A0> triggered tf.function retracing. Tracing is expensive and the excessive number of tracings could be due to (1) creating @tf.function repeatedly in a loop, (2) passing tensors with different shapes, (3) passing Python objects instead of tensors. For (1), please define your @tf.function outside of the loop. For (2), @tf.function has reduce_retracing=True option that can avoid unnecessary retracing. For (3), please refer to https://www.tensorflow.org/guide/function#controlling_retracing and https://www.tensorflow.org/api_docs/python/tf/function for  more details.
+WARNING:tensorflow:6 out of the last 6 calls to <function TensorFlowTrainer.make_predict_function.<locals>.one_step_on_data_distributed at 0x000002284CA1A2A0> triggered tf.function retracing. Tracing is expensive and the excessive number of tracings could be due to (1) creating @tf.function repeatedly in a loop, (2) passing tensors with different shapes, (3) passing Python objects instead of tensors. For (1), please define your @tf.function outside of the loop. For (2), @tf.function has reduce_retracing=True option that can avoid unnecessary retracing. For (3), please refer to https://www.tensorflow.org/guide/function#controlling_retracing and https://www.tensorflow.org/api_docs/python/tf/function for  more details.
+WARNING:tensorflow:6 out of the last 6 calls to <function TensorFlowTrainer.make_predict_function.<locals>.one_step_on_data_distributed at 0x00000257D6EB62A0> triggered tf.function retracing. Tracing is expensive and the excessive number of tracings could be due to (1) creating @tf.function repeatedly in a loop, (2) passing tensors with different shapes, (3) passing Python objects instead of tensors. For (1), please define your @tf.function outside of the loop. For (2), @tf.function has reduce_retracing=True option that can avoid unnecessary retracing. For (3), please refer to https://www.tensorflow.org/guide/function#controlling_retracing and https://www.tensorflow.org/api_docs/python/tf/function for  more details.
+WARNING:tensorflow:6 out of the last 6 calls to <function TensorFlowTrainer.make_predict_function.<locals>.one_step_on_data_distributed at 0x0000024B86CA62A0> triggered tf.function retracing. Tracing is expensive and the excessive number of tracings could be due to (1) creating @tf.function repeatedly in a loop, (2) passing tensors with different shapes, (3) passing Python objects instead of tensors. For (1), please define your @tf.function outside of the loop. For (2), @tf.function has reduce_retracing=True option that can avoid unnecessary retracing. For (3), please refer to https://www.tensorflow.org/guide/function#controlling_retracing and https://www.tensorflow.org/api_docs/python/tf/function for  more details.
+WARNING:tensorflow:6 out of the last 6 calls to <function TensorFlowTrainer.make_predict_function.<locals>.one_step_on_data_distributed at 0x000002A545BD62A0> triggered tf.function retracing. Tracing is expensive and the excessive number of tracings could be due to (1) creating @tf.function repeatedly in a loop, (2) passing tensors with different shapes, (3) passing Python objects instead of tensors. For (1), please define your @tf.function outside of the loop. For (2), @tf.function has reduce_retracing=True option that can avoid unnecessary retracing. For (3), please refer to https://www.tensorflow.org/guide/function#controlling_retracing and https://www.tensorflow.org/api_docs/python/tf/function for  more details.
+WARNING:tensorflow:6 out of the last 6 calls to <function TensorFlowTrainer.make_predict_function.<locals>.one_step_on_data_distributed at 0x000001DEFD8162A0> triggered tf.function retracing. Tracing is expensive and the excessive number of tracings could be due to (1) creating @tf.function repeatedly in a loop, (2) passing tensors with different shapes, (3) passing Python objects instead of tensors. For (1), please define your @tf.function outside of the loop. For (2), @tf.function has reduce_retracing=True option that can avoid unnecessary retracing. For (3), please refer to https://www.tensorflow.org/guide/function#controlling_retracing and https://www.tensorflow.org/api_docs/python/tf/function for  more details.
+[50/888] perfectos=0 | ETA 72.7 min
+[75/888] perfectos=0 | ETA 63.4 min
+[100/888] perfectos=0 | ETA 60.1 min
+[125/888] perfectos=0 | ETA 56.6 min
+[150/888] perfectos=0 | ETA 100.3 min
+[175/888] perfectos=0 | ETA 90.4 min
+[200/888] perfectos=0 | ETA 82.1 min
+[225/888] perfectos=0 | ETA 77.4 min
+[250/888] perfectos=0 | ETA 71.8 min
+[275/888] perfectos=0 | ETA 66.7 min
+[300/888] perfectos=0 | ETA 62.0 min
+[325/888] perfectos=0 | ETA 58.5 min
+  [100%] modo=paper29 bal=oversample seed=3 start=0 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=10 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=20 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=30 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=40 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=50 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=60 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=70 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=80 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=90 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=100 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=110 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=120 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=130 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=140 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=150 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=160 win=700
+[350/888] perfectos=17 | ETA 54.9 min
+  [100%] modo=paper29 bal=oversample seed=3 start=170 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=180 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=190 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=200 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=210 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=220 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=230 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=240 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=250 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=260 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=270 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=280 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=290 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=300 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=310 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=320 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=330 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=340 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=350 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=360 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=370 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=380 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=390 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=400 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=410 win=700
+[375/888] perfectos=42 | ETA 51.1 min
+  [100%] modo=paper29 bal=oversample seed=3 start=420 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=430 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=440 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=450 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=460 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=470 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=480 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=490 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=500 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=510 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=520 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=530 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=540 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=550 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=560 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=570 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=580 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=590 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=600 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=610 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=620 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=630 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=640 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=650 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=660 win=700
+[400/888] perfectos=67 | ETA 55.9 min
+  [100%] modo=paper29 bal=oversample seed=3 start=670 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=680 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=690 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=700 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=710 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=720 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=730 win=700
+  [100%] modo=paper29 bal=oversample seed=3 start=740 win=700
+[425/888] perfectos=75 | ETA 51.7 min
+[450/888] perfectos=75 | ETA 48.4 min
+[475/888] perfectos=75 | ETA 44.7 min
+[500/888] perfectos=75 | ETA 41.8 min
+[525/888] perfectos=75 | ETA 38.8 min
+[550/888] perfectos=75 | ETA 35.6 min
+[575/888] perfectos=75 | ETA 32.9 min
+[600/888] perfectos=75 | ETA 29.9 min
+[625/888] perfectos=75 | ETA 27.3 min
+[650/888] perfectos=75 | ETA 24.6 min
+[675/888] perfectos=75 | ETA 21.8 min
+[700/888] perfectos=75 | ETA 20.0 min
+[725/888] perfectos=75 | ETA 17.2 min
+[750/888] perfectos=75 | ETA 14.6 min
+[775/888] perfectos=75 | ETA 12.3 min
+[800/888] perfectos=75 | ETA 10.0 min

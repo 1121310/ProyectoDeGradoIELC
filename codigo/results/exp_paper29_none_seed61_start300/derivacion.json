@@ -1,0 +1,452 @@
+{
+  "modo": "paper29",
+  "n_muestras": 29,
+  "diferencia_vs_29": 0,
+  "balance": "none",
+  "start": 300,
+  "window": 700,
+  "seed": 61,
+  "train": [
+    "Attack/Data Manipulation (DM)/AS1|LIED10",
+    "Attack/Message Suppression (MS)/AS1|LIED10",
+    "Attack/Message Suppression (MS)/AS1|LIED12",
+    "Attack/Message Suppression (MS)/AS2|LIED10",
+    "Attack/Message Suppression (MS)/AS3|LIED10",
+    "Attack/Message Suppression (MS)/AS3|LIED12",
+    "Attack/Message Suppression (MS)/AS4|LIED10",
+    "Disturbance/Breaker Failure/BreakFailure|LIED10",
+    "Disturbance/Breaker Failure/BreakFailure|LIED12",
+    "Disturbance/Breaker Failure/BreakFailure|LIED21",
+    "Disturbance/Breaker Failure/BreakFailure|LIED22",
+    "Disturbance/Busbar Protection/BusbarProtection|LIED10",
+    "Disturbance/Busbar Protection/BusbarProtection|LIED12",
+    "Disturbance/Busbar Protection/BusbarProtection|LIED21",
+    "Disturbance/Under frequency/UnderFrequency|LIED10",
+    "Disturbance/Under frequency/UnderFrequency|LIED21",
+    "Disturbance/Under frequency/UnderFrequency|LIED22",
+    "Normal/No_Variable_Loading/Normal|LIED10",
+    "Normal/No_Variable_Loading/Normal|LIED12",
+    "Normal/No_Variable_Loading/Normal|LIED21",
+    "Normal/No_Variable_Loading/Normal|LIED22",
+    "Normal/Variable_Loading/VariableLoad|LIED12",
+    "Normal/Variable_Loading/VariableLoad|LIED22"
+  ],
+  "validacion": [
+    "Attack/Data Manipulation (DM)/AS3|LIED22",
+    "Attack/Message Suppression (MS)/AS2|LIED12",
+    "Disturbance/Busbar Protection/BusbarProtection|LIED22",
+    "Disturbance/Under frequency/UnderFrequency|LIED12",
+    "Normal/Variable_Loading/VariableLoad|LIED10",
+    "Normal/Variable_Loading/VariableLoad|LIED21"
+  ],
+  "muestras": [
+    {
+      "id": 1,
+      "class": "Normal",
+      "scenario": "Normal/No_Variable_Loading/Normal",
+      "ied": "LIED10",
+      "start": 300,
+      "end": 1000,
+      "n_paquetes": 1800,
+      "contiene_ataque": false,
+      "conjunto": "train"
+    },
+    {
+      "id": 2,
+      "class": "Normal",
+      "scenario": "Normal/No_Variable_Loading/Normal",
+      "ied": "LIED12",
+      "start": 300,
+      "end": 1000,
+      "n_paquetes": 1800,
+      "contiene_ataque": false,
+      "conjunto": "train"
+    },
+    {
+      "id": 3,
+      "class": "Normal",
+      "scenario": "Normal/No_Variable_Loading/Normal",
+      "ied": "LIED21",
+      "start": 300,
+      "end": 1000,
+      "n_paquetes": 1800,
+      "contiene_ataque": false,
+      "conjunto": "train"
+    },
+    {
+      "id": 4,
+      "class": "Normal",
+      "scenario": "Normal/No_Variable_Loading/Normal",
+      "ied": "LIED22",
+      "start": 300,
+      "end": 1000,
+      "n_paquetes": 1800,
+      "contiene_ataque": false,
+      "conjunto": "train"
+    },
+    {
+      "id": 5,
+      "class": "Normal",
+      "scenario": "Normal/Variable_Loading/VariableLoad",
+      "ied": "LIED10",
+      "start": 300,
+      "end": 1000,
+      "n_paquetes": 1800,
+      "contiene_ataque": false,
+      "conjunto": "validation"
+    },
+    {
+      "id": 6,
+      "class": "Normal",
+      "scenario": "Normal/Variable_Loading/VariableLoad",
+      "ied": "LIED12",
+      "start": 300,
+      "end": 1000,
+      "n_paquetes": 1800,
+      "contiene_ataque": false,
+      "conjunto": "train"
+    },
+    {
+      "id": 7,
+      "class": "Normal",
+      "scenario": "Normal/Variable_Loading/VariableLoad",
+      "ied": "LIED21",
+      "start": 300,
+      "end": 1000,
+      "n_paquetes": 1800,
+      "contiene_ataque": false,
+      "conjunto": "validation"
+    },
+    {
+      "id": 8,
+      "class": "Normal",
+      "scenario": "Normal/Variable_Loading/VariableLoad",
+      "ied": "LIED22",
+      "start": 300,
+      "end": 1000,
+      "n_paquetes": 1800,
+      "contiene_ataque": false,
+      "conjunto": "train"
+    },
+    {
+      "id": 9,
+      "class": "Disturbance",
+      "scenario": "Disturbance/Breaker Failure/BreakFailure",
+      "ied": "LIED10",
+      "start": 300,
+      "end": 1000,
+      "n_paquetes": 1800,
+      "contiene_ataque": false,
+      "conjunto": "train"
+    },
+    {
+      "id": 10,
+      "class": "Disturbance",
+      "scenario": "Disturbance/Breaker Failure/BreakFailure",
+      "ied": "LIED12",
+      "start": 300,
+      "end": 1000,
+      "n_paquetes": 1800,
+      "contiene_ataque": false,
+      "conjunto": "train"
+    },
+    {
+      "id": 11,
+      "class": "Disturbance",
+      "scenario": "Disturbance/Breaker Failure/BreakFailure",
+      "ied": "LIED21",
+      "start": 300,
+      "end": 1000,
+      "n_paquetes": 1800,
+      "contiene_ataque": false,
+      "conjunto": "train"
+    },
+    {
+      "id": 12,
+      "class": "Disturbance",
+      "scenario": "Disturbance/Breaker Failure/BreakFailure",
+      "ied": "LIED22",
+      "start": 300,
+      "end": 1000,
+      "n_paquetes": 1800,
+      "contiene_ataque": false,
+      "conjunto": "train"
+    },
+    {
+      "id": 13,
+      "class": "Disturbance",
+      "scenario": "Disturbance/Busbar Protection/BusbarProtection",
+      "ied": "LIED10",
+      "start": 300,
+      "end": 1000,
+      "n_paquetes": 1800,
+      "contiene_ataque": false,
+      "conjunto": "train"
+    },
+    {
+      "id": 14,
+      "class": "Disturbance",
+      "scenario": "Disturbance/Busbar Protection/BusbarProtection",
+      "ied": "LIED12",
+      "start": 300,
+      "end": 1000,
+      "n_paquetes": 1800,
+      "contiene_ataque": false,
+      "conjunto": "train"
+    },
+    {
+      "id": 15,
+      "class": "Disturbance",
+      "scenario": "Disturbance/Busbar Protection/BusbarProtection",
+      "ied": "LIED21",
+      "start": 300,
+      "end": 1000,
+      "n_paquetes": 1800,
+      "contiene_ataque": false,
+      "conjunto": "train"
+    },
+    {
+      "id": 16,
+      "class": "Disturbance",
+      "scenario": "Disturbance/Busbar Protection/BusbarProtection",
+      "ied": "LIED22",
+      "start": 300,
+      "end": 1000,
+      "n_paquetes": 1800,
+      "contiene_ataque": false,
+      "conjunto": "validation"
+    },
+    {
+      "id": 17,
+      "class": "Disturbance",
+      "scenario": "Disturbance/Under frequency/UnderFrequency",
+      "ied": "LIED10",
+      "start": 300,
+      "end": 1000,
+      "n_paquetes": 1800,
+      "contiene_ataque": false,
+      "conjunto": "train"
+    },
+    {
+      "id": 18,
+      "class": "Disturbance",
+      "scenario": "Disturbance/Under frequency/UnderFrequency",
+      "ied": "LIED12",
+      "start": 300,
+      "end": 1000,
+      "n_paquetes": 1800,
+      "contiene_ataque": false,
+      "conjunto": "validation"
+    },
+    {
+      "id": 19,
+      "class": "Disturbance",
+      "scenario": "Disturbance/Under frequency/UnderFrequency",
+      "ied": "LIED21",
+      "start": 300,
+      "end": 1000,
+      "n_paquetes": 1800,
+      "contiene_ataque": false,
+      "conjunto": "train"
+    },
+    {
+      "id": 20,
+      "class": "Disturbance",
+      "scenario": "Disturbance/Under frequency/UnderFrequency",
+      "ied": "LIED22",
+      "start": 300,
+      "end": 1000,
+      "n_paquetes": 1800,
+      "contiene_ataque": false,
+      "conjunto": "train"
+    },
+    {
+      "id": 21,
+      "class": "Attack",
+      "scenario": "Attack/Data Manipulation (DM)/AS1",
+      "ied": "LIED10",
+      "start": 300,
+      "end": 1000,
+      "n_paquetes": 1803,
+      "contiene_ataque": true,
+      "conjunto": "train"
+    },
+    {
+      "id": 22,
+      "class": "Attack",
+      "scenario": "Attack/Data Manipulation (DM)/AS3",
+      "ied": "LIED22",
+      "start": 300,
+      "end": 1000,
+      "n_paquetes": 1805,
+      "contiene_ataque": true,
+      "conjunto": "validation"
+    },
+    {
+      "id": 23,
+      "class": "Attack",
+      "scenario": "Attack/Message Suppression (MS)/AS1",
+      "ied": "LIED10",
+      "start": 300,
+      "end": 1000,
+      "n_paquetes": 1801,
+      "contiene_ataque": true,
+      "conjunto": "train"
+    },
+    {
+      "id": 24,
+      "class": "Attack",
+      "scenario": "Attack/Message Suppression (MS)/AS1",
+      "ied": "LIED12",
+      "start": 300,
+      "end": 1000,
+      "n_paquetes": 1801,
+      "contiene_ataque": true,
+      "conjunto": "train"
+    },
+    {
+      "id": 25,
+      "class": "Attack",
+      "scenario": "Attack/Message Suppression (MS)/AS2",
+      "ied": "LIED10",
+      "start": 300,
+      "end": 1000,
+      "n_paquetes": 1801,
+      "contiene_ataque": true,
+      "conjunto": "train"
+    },
+    {
+      "id": 26,
+      "class": "Attack",
+      "scenario": "Attack/Message Suppression (MS)/AS2",
+      "ied": "LIED12",
+      "start": 300,
+      "end": 1000,
+      "n_paquetes": 1801,
+      "contiene_ataque": true,
+      "conjunto": "validation"
+    },
+    {
+      "id": 27,
+      "class": "Attack",
+      "scenario": "Attack/Message Suppression (MS)/AS3",
+      "ied": "LIED10",
+      "start": 300,
+      "end": 1000,
+      "n_paquetes": 1801,
+      "contiene_ataque": true,
+      "conjunto": "train"
+    },
+    {
+      "id": 28,
+      "class": "Attack",
+      "scenario": "Attack/Message Suppression (MS)/AS3",
+      "ied": "LIED12",
+      "start": 300,
+      "end": 1000,
+      "n_paquetes": 1801,
+      "contiene_ataque": true,
+      "conjunto": "train"
+    },
+    {
+      "id": 29,
+      "class": "Attack",
+      "scenario": "Attack/Message Suppression (MS)/AS4",
+      "ied": "LIED10",
+      "start": 300,
+      "end": 1000,
+      "n_paquetes": 1801,
+      "contiene_ataque": true,
+      "conjunto": "train"
+    }
+  ],
+  "predicciones_validacion": [
+    {
+      "scenario": "Attack/Data Manipulation (DM)/AS3",
+      "ied": "LIED22",
+      "real": "Attack",
+      "predicho": "Attack",
+      "acierto": true,
+      "contiene_inyeccion": true,
+      "prob": {
+        "Normal": 0.3137,
+        "Disturbance": 0.1016,
+        "Attack": 0.5847
+      },
+      "prob_max": 0.5847
+    },
+    {
+      "scenario": "Attack/Message Suppression (MS)/AS2",
+      "ied": "LIED12",
+      "real": "Attack",
+      "predicho": "Attack",
+      "acierto": true,
+      "contiene_inyeccion": true,
+      "prob": {
+        "Normal": 0.3145,
+        "Disturbance": 0.1013,
+        "Attack": 0.5842
+      },
+      "prob_max": 0.5842
+    },
+    {
+      "scenario": "Disturbance/Busbar Protection/BusbarProtection",
+      "ied": "LIED22",
+      "real": "Disturbance",
+      "predicho": "Disturbance",
+      "acierto": true,
+      "contiene_inyeccion": false,
+      "prob": {
+        "Normal": 0.2281,
+        "Disturbance": 0.4687,
+        "Attack": 0.3032
+      },
+      "prob_max": 0.4687
+    },
+    {
+      "scenario": "Disturbance/Under frequency/UnderFrequency",
+      "ied": "LIED12",
+      "real": "Disturbance",
+      "predicho": "Disturbance",
+      "acierto": true,
+      "contiene_inyeccion": false,
+      "prob": {
+        "Normal": 0.1913,
+        "Disturbance": 0.6745,
+        "Attack": 0.1342
+      },
+      "prob_max": 0.6745
+    },
+    {
+      "scenario": "Normal/Variable_Loading/VariableLoad",
+      "ied": "LIED10",
+      "real": "Normal",
+      "predicho": "Normal",
+      "acierto": true,
+      "contiene_inyeccion": false,
+      "prob": {
+        "Normal": 0.3826,
+        "Disturbance": 0.3213,
+        "Attack": 0.2961
+      },
+      "prob_max": 0.3826
+    },
+    {
+      "scenario": "Normal/Variable_Loading/VariableLoad",
+      "ied": "LIED21",
+      "real": "Normal",
+      "predicho": "Normal",
+      "acierto": true,
+      "contiene_inyeccion": false,
+      "prob": {
+        "Normal": 0.3829,
+        "Disturbance": 0.3206,
+        "Attack": 0.2965
+      },
+      "prob_max": 0.3829
+    }
+  ],
+  "n_train": 23,
+  "n_val": 6,
+  "accuracy": 1.0
+}

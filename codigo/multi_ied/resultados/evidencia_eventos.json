@@ -1,0 +1,805 @@
+{
+  "parametros": {
+    "K_SIGMA": 6.0,
+    "PISO_SIGMA": 1.0,
+    "MIN_FRAC_MEDICION": 0.01,
+    "MAX_FRAC_LOCAL": 0.5,
+    "referencia": "Normal/No_Variable_Loading/Normal"
+  },
+  "escenarios": {
+    "Normal/No_Variable_Loading/Normal": {
+      "clase": "Normal",
+      "corto": "No_Variable_Loading",
+      "ieds": {}
+    },
+    "Normal/Variable_Loading/VariableLoad": {
+      "clase": "Normal",
+      "corto": "Variable_Loading",
+      "ieds": {
+        "LIED10": {
+          "comunicacion": false,
+          "medicion": true,
+          "t_comunicacion": null,
+          "t_medicion": [
+            193.218,
+            665.103
+          ]
+        },
+        "LIED11": {
+          "comunicacion": false,
+          "medicion": true,
+          "t_comunicacion": null,
+          "t_medicion": [
+            193.316,
+            665.106
+          ]
+        },
+        "LIED12": {
+          "comunicacion": false,
+          "medicion": true,
+          "t_comunicacion": null,
+          "t_medicion": [
+            193.312,
+            665.104
+          ]
+        },
+        "LIED20": {
+          "comunicacion": false,
+          "medicion": true,
+          "t_comunicacion": null,
+          "t_medicion": [
+            193.313,
+            665.106
+          ]
+        },
+        "LIED21": {
+          "comunicacion": false,
+          "medicion": true,
+          "t_comunicacion": null,
+          "t_medicion": [
+            193.301,
+            665.089
+          ]
+        },
+        "LIED22": {
+          "comunicacion": false,
+          "medicion": true,
+          "t_comunicacion": null,
+          "t_medicion": [
+            193.305,
+            665.1
+          ]
+        },
+        "LIED30": {
+          "comunicacion": false,
+          "medicion": true,
+          "t_comunicacion": null,
+          "t_medicion": [
+            193.322,
+            665.271
+          ]
+        },
+        "LIED31": {
+          "comunicacion": false,
+          "medicion": true,
+          "t_comunicacion": null,
+          "t_medicion": [
+            190.188,
+            631.205
+          ]
+        },
+        "LIED32": {
+          "comunicacion": false,
+          "medicion": true,
+          "t_comunicacion": null,
+          "t_medicion": [
+            190.194,
+            631.211
+          ]
+        },
+        "LIED33": {
+          "comunicacion": false,
+          "medicion": true,
+          "t_comunicacion": null,
+          "t_medicion": [
+            190.194,
+            631.206
+          ]
+        },
+        "LIED40": {
+          "comunicacion": false,
+          "medicion": true,
+          "t_comunicacion": null,
+          "t_medicion": [
+            190.18,
+            631.207
+          ]
+        },
+        "LIED41": {
+          "comunicacion": false,
+          "medicion": true,
+          "t_comunicacion": null,
+          "t_medicion": [
+            0.0,
+            631.203
+          ]
+        },
+        "LIED42": {
+          "comunicacion": false,
+          "medicion": true,
+          "t_comunicacion": null,
+          "t_medicion": [
+            190.222,
+            631.207
+          ]
+        },
+        "LIED43": {
+          "comunicacion": false,
+          "medicion": true,
+          "t_comunicacion": null,
+          "t_medicion": [
+            190.226,
+            631.206
+          ]
+        },
+        "TIED13": {
+          "comunicacion": false,
+          "medicion": true,
+          "t_comunicacion": null,
+          "t_medicion": [
+            193.315,
+            665.1
+          ]
+        },
+        "TIED23": {
+          "comunicacion": false,
+          "medicion": true,
+          "t_comunicacion": null,
+          "t_medicion": [
+            193.318,
+            665.097
+          ]
+        }
+      }
+    },
+    "Disturbance/Breaker Failure/BreakFailure": {
+      "clase": "Disturbance",
+      "corto": "BreakFailure",
+      "ieds": {
+        "BIED100": {
+          "comunicacion": true,
+          "medicion": false,
+          "t_comunicacion": [
+            11.366,
+            11.366
+          ],
+          "t_medicion": null
+        },
+        "LIED10": {
+          "comunicacion": true,
+          "medicion": true,
+          "t_comunicacion": [
+            10.295,
+            11.326
+          ],
+          "t_medicion": [
+            10.295,
+            634.514
+          ]
+        },
+        "LIED11": {
+          "comunicacion": true,
+          "medicion": true,
+          "t_comunicacion": [
+            10.295,
+            11.329
+          ],
+          "t_medicion": [
+            10.295,
+            634.518
+          ]
+        },
+        "LIED12": {
+          "comunicacion": true,
+          "medicion": true,
+          "t_comunicacion": [
+            11.332,
+            11.332
+          ],
+          "t_medicion": [
+            10.297,
+            634.52
+          ]
+        },
+        "LIED20": {
+          "comunicacion": false,
+          "medicion": true,
+          "t_comunicacion": null,
+          "t_medicion": [
+            11.336,
+            634.523
+          ]
+        },
+        "LIED21": {
+          "comunicacion": false,
+          "medicion": true,
+          "t_comunicacion": null,
+          "t_medicion": [
+            11.34,
+            634.525
+          ]
+        },
+        "LIED22": {
+          "comunicacion": false,
+          "medicion": true,
+          "t_comunicacion": null,
+          "t_medicion": [
+            11.343,
+            634.527
+          ]
+        },
+        "LIED30": {
+          "comunicacion": true,
+          "medicion": true,
+          "t_comunicacion": [
+            11.371,
+            11.371
+          ],
+          "t_medicion": [
+            10.322,
+            634.535
+          ]
+        },
+        "LIED32": {
+          "comunicacion": false,
+          "medicion": true,
+          "t_comunicacion": null,
+          "t_medicion": [
+            10.315,
+            623.329
+          ]
+        },
+        "LIED40": {
+          "comunicacion": false,
+          "medicion": true,
+          "t_comunicacion": null,
+          "t_medicion": [
+            11.345,
+            623.312
+          ]
+        },
+        "LIED41": {
+          "comunicacion": false,
+          "medicion": true,
+          "t_comunicacion": null,
+          "t_medicion": [
+            0.0,
+            623.35
+          ]
+        },
+        "TIED13": {
+          "comunicacion": true,
+          "medicion": true,
+          "t_comunicacion": [
+            11.345,
+            11.345
+          ],
+          "t_medicion": [
+            10.322,
+            634.529
+          ]
+        },
+        "TIED23": {
+          "comunicacion": false,
+          "medicion": true,
+          "t_comunicacion": null,
+          "t_medicion": [
+            11.345,
+            634.531
+          ]
+        }
+      }
+    },
+    "Disturbance/Busbar Protection/BusbarProtection": {
+      "clase": "Disturbance",
+      "corto": "BusbarProtection",
+      "ieds": {
+        "BIED100": {
+          "comunicacion": true,
+          "medicion": false,
+          "t_comunicacion": [
+            11.408,
+            11.408
+          ],
+          "t_medicion": null
+        },
+        "LIED10": {
+          "comunicacion": true,
+          "medicion": true,
+          "t_comunicacion": [
+            10.377,
+            11.433
+          ],
+          "t_medicion": [
+            10.377,
+            630.615
+          ]
+        },
+        "LIED11": {
+          "comunicacion": true,
+          "medicion": true,
+          "t_comunicacion": [
+            11.433,
+            11.433
+          ],
+          "t_medicion": [
+            10.378,
+            630.614
+          ]
+        },
+        "LIED12": {
+          "comunicacion": true,
+          "medicion": true,
+          "t_comunicacion": [
+            11.43,
+            11.43
+          ],
+          "t_medicion": [
+            10.375,
+            630.613
+          ]
+        },
+        "LIED20": {
+          "comunicacion": false,
+          "medicion": true,
+          "t_comunicacion": null,
+          "t_medicion": [
+            11.433,
+            630.613
+          ]
+        },
+        "LIED21": {
+          "comunicacion": false,
+          "medicion": true,
+          "t_comunicacion": null,
+          "t_medicion": [
+            11.431,
+            630.614
+          ]
+        },
+        "LIED22": {
+          "comunicacion": false,
+          "medicion": true,
+          "t_comunicacion": null,
+          "t_medicion": [
+            11.444,
+            630.614
+          ]
+        },
+        "LIED30": {
+          "comunicacion": true,
+          "medicion": true,
+          "t_comunicacion": [
+            11.407,
+            11.407
+          ],
+          "t_medicion": [
+            10.373,
+            630.599
+          ]
+        },
+        "LIED32": {
+          "comunicacion": false,
+          "medicion": true,
+          "t_comunicacion": null,
+          "t_medicion": [
+            10.423,
+            623.31
+          ]
+        },
+        "LIED40": {
+          "comunicacion": false,
+          "medicion": true,
+          "t_comunicacion": null,
+          "t_medicion": [
+            11.454,
+            623.237
+          ]
+        },
+        "LIED41": {
+          "comunicacion": false,
+          "medicion": true,
+          "t_comunicacion": null,
+          "t_medicion": [
+            0.0,
+            623.316
+          ]
+        },
+        "TIED13": {
+          "comunicacion": true,
+          "medicion": true,
+          "t_comunicacion": [
+            11.44,
+            11.44
+          ],
+          "t_medicion": [
+            10.4,
+            630.614
+          ]
+        },
+        "TIED23": {
+          "comunicacion": false,
+          "medicion": true,
+          "t_comunicacion": null,
+          "t_medicion": [
+            11.431,
+            630.609
+          ]
+        }
+      }
+    },
+    "Disturbance/Under frequency/UnderFrequency": {
+      "clase": "Disturbance",
+      "corto": "UnderFrequency",
+      "ieds": {
+        "LIED10": {
+          "comunicacion": false,
+          "medicion": true,
+          "t_comunicacion": null,
+          "t_medicion": [
+            10.881,
+            644.752
+          ]
+        },
+        "LIED11": {
+          "comunicacion": false,
+          "medicion": true,
+          "t_comunicacion": null,
+          "t_medicion": [
+            10.912,
+            644.765
+          ]
+        },
+        "LIED12": {
+          "comunicacion": false,
+          "medicion": true,
+          "t_comunicacion": null,
+          "t_medicion": [
+            10.917,
+            644.775
+          ]
+        },
+        "LIED20": {
+          "comunicacion": false,
+          "medicion": true,
+          "t_comunicacion": null,
+          "t_medicion": [
+            10.919,
+            644.792
+          ]
+        },
+        "LIED21": {
+          "comunicacion": false,
+          "medicion": true,
+          "t_comunicacion": null,
+          "t_medicion": [
+            10.92,
+            644.808
+          ]
+        },
+        "LIED22": {
+          "comunicacion": false,
+          "medicion": true,
+          "t_comunicacion": null,
+          "t_medicion": [
+            10.922,
+            644.83
+          ]
+        },
+        "LIED30": {
+          "comunicacion": false,
+          "medicion": true,
+          "t_comunicacion": null,
+          "t_medicion": [
+            10.933,
+            644.886
+          ]
+        },
+        "LIED31": {
+          "comunicacion": true,
+          "medicion": false,
+          "t_comunicacion": [
+            10.406,
+            15.57
+          ],
+          "t_medicion": [
+            10.406,
+            15.57
+          ]
+        },
+        "LIED32": {
+          "comunicacion": true,
+          "medicion": true,
+          "t_comunicacion": [
+            15.541,
+            15.541
+          ],
+          "t_medicion": [
+            1.022,
+            621.926
+          ]
+        },
+        "LIED33": {
+          "comunicacion": true,
+          "medicion": true,
+          "t_comunicacion": [
+            15.534,
+            15.534
+          ],
+          "t_medicion": [
+            10.372,
+            621.917
+          ]
+        },
+        "LIED40": {
+          "comunicacion": false,
+          "medicion": true,
+          "t_comunicacion": null,
+          "t_medicion": [
+            10.408,
+            621.93
+          ]
+        },
+        "LIED41": {
+          "comunicacion": false,
+          "medicion": true,
+          "t_comunicacion": null,
+          "t_medicion": [
+            0.0,
+            621.919
+          ]
+        },
+        "LIED42": {
+          "comunicacion": true,
+          "medicion": true,
+          "t_comunicacion": [
+            15.569,
+            15.569
+          ],
+          "t_medicion": [
+            1.021,
+            621.92
+          ]
+        },
+        "LIED43": {
+          "comunicacion": true,
+          "medicion": true,
+          "t_comunicacion": [
+            15.569,
+            15.569
+          ],
+          "t_medicion": [
+            10.377,
+            621.921
+          ]
+        },
+        "TIED13": {
+          "comunicacion": false,
+          "medicion": true,
+          "t_comunicacion": null,
+          "t_medicion": [
+            10.924,
+            644.843
+          ]
+        },
+        "TIED23": {
+          "comunicacion": false,
+          "medicion": true,
+          "t_comunicacion": null,
+          "t_medicion": [
+            10.93,
+            644.854
+          ]
+        },
+        "UFIED": {
+          "comunicacion": true,
+          "medicion": false,
+          "t_comunicacion": [
+            10.377,
+            15.569
+          ],
+          "t_medicion": [
+            10.377,
+            15.569
+          ]
+        }
+      }
+    },
+    "Attack/CompositeAttack": {
+      "clase": "Attack",
+      "corto": "CompositeAttack",
+      "ieds": {
+        "LIED11": {
+          "comunicacion": true,
+          "medicion": false,
+          "t_comunicacion": [
+            10.503,
+            15.504
+          ],
+          "t_medicion": null
+        }
+      }
+    },
+    "Attack/Data Manipulation (DM)/AS1": {
+      "clase": "Attack",
+      "corto": "DM/AS1",
+      "ieds": {
+        "LIED10": {
+          "comunicacion": true,
+          "medicion": false,
+          "t_comunicacion": [
+            10.495,
+            32.65
+          ],
+          "t_medicion": [
+            10.495,
+            32.65
+          ]
+        }
+      }
+    },
+    "Attack/Data Manipulation (DM)/AS2": {
+      "clase": "Attack",
+      "corto": "DM/AS2",
+      "ieds": {
+        "LIED11": {
+          "comunicacion": true,
+          "medicion": false,
+          "t_comunicacion": [
+            10.505,
+            10.505
+          ],
+          "t_medicion": null
+        }
+      }
+    },
+    "Attack/Data Manipulation (DM)/AS3": {
+      "clase": "Attack",
+      "corto": "DM/AS3",
+      "ieds": {
+        "LIED11": {
+          "comunicacion": true,
+          "medicion": false,
+          "t_comunicacion": [
+            53.852,
+            54.854
+          ],
+          "t_medicion": null
+        },
+        "LIED22": {
+          "comunicacion": true,
+          "medicion": false,
+          "t_comunicacion": [
+            155.864,
+            160.579
+          ],
+          "t_medicion": [
+            155.864,
+            160.579
+          ]
+        }
+      }
+    },
+    "Attack/Denial of Service (DoS)/AS1": {
+      "clase": "Attack",
+      "corto": "DoS/AS1",
+      "ieds": {
+        "LIED10": {
+          "comunicacion": true,
+          "medicion": false,
+          "t_comunicacion": [
+            11.554,
+            21.031
+          ],
+          "t_medicion": null
+        },
+        "LIED12": {
+          "comunicacion": true,
+          "medicion": false,
+          "t_comunicacion": [
+            52.726,
+            66.533
+          ],
+          "t_medicion": null
+        }
+      }
+    },
+    "Attack/Message Suppression (MS)/AS1": {
+      "clase": "Attack",
+      "corto": "MS/AS1",
+      "ieds": {
+        "LIED10": {
+          "comunicacion": true,
+          "medicion": false,
+          "t_comunicacion": [
+            10.495,
+            10.495
+          ],
+          "t_medicion": null
+        },
+        "LIED12": {
+          "comunicacion": true,
+          "medicion": false,
+          "t_comunicacion": [
+            15.485,
+            15.485
+          ],
+          "t_medicion": null
+        }
+      }
+    },
+    "Attack/Message Suppression (MS)/AS2": {
+      "clase": "Attack",
+      "corto": "MS/AS2",
+      "ieds": {
+        "LIED10": {
+          "comunicacion": true,
+          "medicion": false,
+          "t_comunicacion": [
+            10.498,
+            10.498
+          ],
+          "t_medicion": null
+        },
+        "LIED12": {
+          "comunicacion": true,
+          "medicion": false,
+          "t_comunicacion": [
+            15.487,
+            15.487
+          ],
+          "t_medicion": null
+        }
+      }
+    },
+    "Attack/Message Suppression (MS)/AS3": {
+      "clase": "Attack",
+      "corto": "MS/AS3",
+      "ieds": {
+        "LIED10": {
+          "comunicacion": true,
+          "medicion": false,
+          "t_comunicacion": [
+            10.498,
+            10.498
+          ],
+          "t_medicion": null
+        },
+        "LIED12": {
+          "comunicacion": true,
+          "medicion": false,
+          "t_comunicacion": [
+            15.491,
+            15.491
+          ],
+          "t_medicion": null
+        }
+      }
+    },
+    "Attack/Message Suppression (MS)/AS4": {
+      "clase": "Attack",
+      "corto": "MS/AS4",
+      "ieds": {
+        "LIED10": {
+          "comunicacion": true,
+          "medicion": false,
+          "t_comunicacion": [
+            10.485,
+            10.485
+          ],
+          "t_medicion": null
+        }
+      }
+    }
+  }
+}

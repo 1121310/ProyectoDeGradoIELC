@@ -1,7 +1,0 @@
-scenario,ied,class,start,real,predicho,acierto
-Attack/Message Suppression (MS)/AS2,LIED10,Attack,470,Attack,Attack,True
-Attack/Message Suppression (MS)/AS2,LIED12,Attack,470,Attack,Attack,True
-Disturbance/Busbar Protection/BusbarProtection,LIED10,Disturbance,470,Disturbance,Disturbance,True
-Disturbance/Under frequency/UnderFrequency,LIED22,Disturbance,470,Disturbance,Disturbance,True
-Normal/Variable_Loading/VariableLoad,LIED21,Normal,470,Normal,Attack,False
-Normal/Variable_Loading/VariableLoad,LIED22,Normal,470,Normal,Attack,False

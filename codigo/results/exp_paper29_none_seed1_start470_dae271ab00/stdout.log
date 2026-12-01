@@ -1,0 +1,156 @@
+============================================================================================================================
+RECONSTRUCCIÓN 'paper29': C — diferencias verificadas en PCAP, restringidas a 4 IEDs
+============================================================================================================================
+ id class        scenario                                 IED       start    end  n_pkts   señal?    conjunto
+  1 Normal       Normal/No_Variable_Loading/Normal        LIED10      470   1170    1800       no  VALIDACION
+  2 Normal       Normal/No_Variable_Loading/Normal        LIED12      470   1170    1800       no       train
+  3 Normal       Normal/No_Variable_Loading/Normal        LIED21      470   1170    1800       no       train
+  4 Normal       Normal/No_Variable_Loading/Normal        LIED22      470   1170    1800       no       train
+  5 Normal       Normal/Variable_Loading/VariableLoad     LIED10      470   1170    1800       no       train
+  6 Normal       Normal/Variable_Loading/VariableLoad     LIED12      470   1170    1800       no  VALIDACION
+  7 Normal       Normal/Variable_Loading/VariableLoad     LIED21      470   1170    1800       no       train
+  8 Normal       Normal/Variable_Loading/VariableLoad     LIED22      470   1170    1800       no       train
+  9 Disturbance  Disturbance/Breaker Failure/BreakFailure LIED10      470   1170    1800       no  VALIDACION
+ 10 Disturbance  Disturbance/Breaker Failure/BreakFailure LIED12      470   1170    1800       no  VALIDACION
+ 11 Disturbance  Disturbance/Breaker Failure/BreakFailure LIED21      470   1170    1800       no       train
+ 12 Disturbance  Disturbance/Breaker Failure/BreakFailure LIED22      470   1170    1800       no       train
+ 13 Disturbance  Disturbance/Busbar Protection/BusbarP... LIED10      470   1170    1800       no       train
+ 14 Disturbance  Disturbance/Busbar Protection/BusbarP... LIED12      470   1170    1800       no       train
+ 15 Disturbance  Disturbance/Busbar Protection/BusbarP... LIED21      470   1170    1800       no       train
+ 16 Disturbance  Disturbance/Busbar Protection/BusbarP... LIED22      470   1170    1800       no       train
+ 17 Disturbance  Disturbance/Under frequency/UnderFreq... LIED10      470   1170    1800       no       train
+ 18 Disturbance  Disturbance/Under frequency/UnderFreq... LIED12      470   1170    1800       no       train
+ 19 Disturbance  Disturbance/Under frequency/UnderFreq... LIED21      470   1170    1800       no       train
+ 20 Disturbance  Disturbance/Under frequency/UnderFreq... LIED22      470   1170    1800       no       train
+ 21 Attack       Attack/Data Manipulation (DM)/AS1        LIED10      470   1170    1803       no       train
+ 22 Attack       Attack/Data Manipulation (DM)/AS3        LIED22      470   1170    1805       no       train
+ 23 Attack       Attack/Message Suppression (MS)/AS1      LIED10      470   1170    1801       no       train
+ 24 Attack       Attack/Message Suppression (MS)/AS1      LIED12      470   1170    1801       no  VALIDACION
+ 25 Attack       Attack/Message Suppression (MS)/AS2      LIED10      470   1170    1801       no       train
+ 26 Attack       Attack/Message Suppression (MS)/AS2      LIED12      470   1170    1801       no       train
+ 27 Attack       Attack/Message Suppression (MS)/AS3      LIED10      470   1170    1801       no       train
+ 28 Attack       Attack/Message Suppression (MS)/AS3      LIED12      470   1170    1801       no       train
+ 29 Attack       Attack/Message Suppression (MS)/AS4      LIED10      470   1170    1801       no  VALIDACION
+----------------------------------------------------------------------------------------------------------------------------
+    Normal      :  8 muestras
+    Disturbance : 12 muestras
+    Attack      :  9 muestras
+  Ventanas Attack que contienen diferencias verificadas: 0
+  TOTAL: 29 (paper reporta 29; diferencia=+0)
+============================================================================================================================
+
+! PROTOCOLO DEL PAPER: split aleatorio con fuga entre escenarios.
+  train=23, validación=6, escenarios compartidos=4
+  Este resultado reproduce el paper; NO estima generalización.
+
+Epoch 1/20
+
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 5s/step - accuracy: 0.3913 - loss: 1.0960
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m6s[0m 6s/step - accuracy: 0.3913 - loss: 1.0960 - val_accuracy: 0.3333 - val_loss: 0.9980
+Epoch 2/20
+
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 550ms/step - accuracy: 0.3043 - loss: 1.0711
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m1s[0m 692ms/step - accuracy: 0.3043 - loss: 1.0711 - val_accuracy: 0.3333 - val_loss: 0.9598
+Epoch 3/20
+
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 526ms/step - accuracy: 0.3913 - loss: 1.0810
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m1s[0m 670ms/step - accuracy: 0.3913 - loss: 1.0810 - val_accuracy: 0.3333 - val_loss: 0.9299
+Epoch 4/20
+
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 555ms/step - accuracy: 0.3913 - loss: 1.0612
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m1s[0m 733ms/step - accuracy: 0.3913 - loss: 1.0612 - val_accuracy: 0.3333 - val_loss: 0.9065
+Epoch 5/20
+
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 466ms/step - accuracy: 0.3043 - loss: 1.0274
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m1s[0m 601ms/step - accuracy: 0.3043 - loss: 1.0274 - val_accuracy: 0.3333 - val_loss: 0.8889
+Epoch 6/20
+
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 528ms/step - accuracy: 0.5217 - loss: 0.9976
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m1s[0m 679ms/step - accuracy: 0.5217 - loss: 0.9976 - val_accuracy: 0.3333 - val_loss: 0.8743
+Epoch 7/20
+
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 516ms/step - accuracy: 0.4783 - loss: 1.0010
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m1s[0m 672ms/step - accuracy: 0.4783 - loss: 1.0010 - val_accuracy: 0.3333 - val_loss: 0.8611
+Epoch 8/20
+
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 556ms/step - accuracy: 0.4348 - loss: 1.0107
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m1s[0m 718ms/step - accuracy: 0.4348 - loss: 1.0107 - val_accuracy: 0.3333 - val_loss: 0.8496
+Epoch 9/20
+
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 546ms/step - accuracy: 0.4348 - loss: 0.9585
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m1s[0m 701ms/step - accuracy: 0.4348 - loss: 0.9585 - val_accuracy: 0.3333 - val_loss: 0.8391
+Epoch 10/20
+
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 530ms/step - accuracy: 0.4348 - loss: 1.0161
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m1s[0m 676ms/step - accuracy: 0.4348 - loss: 1.0161 - val_accuracy: 0.3333 - val_loss: 0.8283
+Epoch 11/20
+
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 525ms/step - accuracy: 0.4783 - loss: 0.9693
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m1s[0m 672ms/step - accuracy: 0.4783 - loss: 0.9693 - val_accuracy: 0.3333 - val_loss: 0.8176
+Epoch 12/20
+
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 603ms/step - accuracy: 0.4783 - loss: 0.9102
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m1s[0m 753ms/step - accuracy: 0.4783 - loss: 0.9102 - val_accuracy: 0.3333 - val_loss: 0.8077
+Epoch 13/20
+
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 663ms/step - accuracy: 0.5652 - loss: 0.8831
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m1s[0m 869ms/step - accuracy: 0.5652 - loss: 0.8831 - val_accuracy: 0.6667 - val_loss: 0.7969
+Epoch 14/20
+
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 738ms/step - accuracy: 0.5652 - loss: 0.8871
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m1s[0m 902ms/step - accuracy: 0.5652 - loss: 0.8871 - val_accuracy: 0.6667 - val_loss: 0.7877
+Epoch 15/20
+
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 585ms/step - accuracy: 0.6087 - loss: 0.8694
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m1s[0m 748ms/step - accuracy: 0.6087 - loss: 0.8694 - val_accuracy: 0.6667 - val_loss: 0.7798
+Epoch 16/20
+
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 507ms/step - accuracy: 0.4348 - loss: 0.9101
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m1s[0m 664ms/step - accuracy: 0.4348 - loss: 0.9101 - val_accuracy: 0.6667 - val_loss: 0.7739
+Epoch 17/20
+
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 525ms/step - accuracy: 0.6087 - loss: 0.8404
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m1s[0m 709ms/step - accuracy: 0.6087 - loss: 0.8404 - val_accuracy: 0.6667 - val_loss: 0.7722
+Epoch 18/20
+
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 528ms/step - accuracy: 0.6087 - loss: 0.8304
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m1s[0m 708ms/step - accuracy: 0.6087 - loss: 0.8304 - val_accuracy: 0.6667 - val_loss: 0.7718
+Epoch 19/20
+
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 1s/step - accuracy: 0.6087 - loss: 0.8376
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m1s[0m 1s/step - accuracy: 0.6087 - loss: 0.8376 - val_accuracy: 0.6667 - val_loss: 0.7707
+Epoch 20/20
+
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 505ms/step - accuracy: 0.6087 - loss: 0.8167
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m1s[0m 644ms/step - accuracy: 0.6087 - loss: 0.8167 - val_accuracy: 0.6667 - val_loss: 0.7653
+
+============================================================
+RESULTADOS DE VALIDACIÓN
+============================================================
+
+                    Predicted
+                 N    D    A
+  Actual N       0    1    1    (Normal)
+  Actual D       0    2    0    (Disturbance)
+  Actual A       0    0    2    (Attack)
+
+Clase           Precision   Recall       F1  Support
+Normal             0.0000   0.0000   0.0000        2
+Disturbance        0.6667   1.0000   0.8000        2
+Attack             0.6667   1.0000   0.8000        2
+macro avg          0.4444   0.6667   0.5333        6
+weighted avg       0.4444   0.6667   0.5333        6
+
+Accuracy: 0.6667  (6 ventanas)
+
+Detalle por ventana de validación:
+  [OK ] Attack/Message Suppression (MS)/AS1 LIED12    start=470   real=Attack       pred=Attack
+  [OK ] Attack/Message Suppression (MS)/AS4 LIED10    start=470   real=Attack       pred=Attack
+  [OK ] Disturbance/Breaker Failure/BreakFailure LIED10    start=470   real=Disturbance  pred=Disturbance
+  [OK ] Disturbance/Breaker Failure/BreakFailure LIED12    start=470   real=Disturbance  pred=Disturbance
+  [ERR] Normal/No_Variable_Loading/Normal LIED10    start=470   real=Normal       pred=Attack
+  [ERR] Normal/Variable_Loading/VariableLoad LIED12    start=470   real=Normal       pred=Disturbance
+============================================================
+
+Modelo: C:\Users\jaime\Desktop\TESIS_IELE\code\models\exp_paper29_none_seed1_start470_dae271ab00
+Resultados: C:\Users\jaime\Desktop\TESIS_IELE\code\results\exp_paper29_none_seed1_start470_dae271ab00

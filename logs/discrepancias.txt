@@ -1,3 +1,0 @@
-Attack/Data Manipulation (DM)/AS3/LIED22: 4 cambio(s) de stNum con sqNum != 0 (esperado sqNum=0). Compatible con inyección tipo MS; se reporta sin corregir.
-Attack/Message Suppression (MS)/AS1/LIED10: 1 cambio(s) de stNum con sqNum != 0 (esperado sqNum=0). Compatible con inyección tipo MS; se reporta sin corregir.
-Attack/Message Suppression (MS)/AS1/LIED12: 1 cambio(s) de stNum con sqNum != 0 (esperado sqNum=0). Compatible con inyección tipo MS; se reporta sin corregir.

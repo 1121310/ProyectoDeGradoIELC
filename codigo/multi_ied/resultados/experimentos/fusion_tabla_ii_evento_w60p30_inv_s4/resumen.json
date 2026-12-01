@@ -1,0 +1,284 @@
+{
+  "config": {
+    "modo": "fusion",
+    "conjunto": "tabla_ii",
+    "etiquetado": "evento",
+    "ventana": 60,
+    "paso": 30,
+    "con_tasa": true,
+    "incluir_dos_composite": true,
+    "semillas": [
+      4
+    ],
+    "epocas": 20,
+    "lote": 32,
+    "representacion": "invariante"
+  },
+  "metricas": {
+    "n_ventanas": 281,
+    "accuracy": 0.693950177935943,
+    "macro_f1": 0.5540566770186335,
+    "recall": {
+      "Normal": 0.7095238095238096,
+      "Disturbance": 0.6666666666666666,
+      "Attack": 0.5454545454545454
+    },
+    "precision": {
+      "Normal": 0.8563218390804598,
+      "Disturbance": 0.7272727272727273,
+      "Attack": 0.11538461538461539
+    },
+    "f1": {
+      "Normal": 0.7760416666666666,
+      "Disturbance": 0.6956521739130435,
+      "Attack": 0.19047619047619047
+    },
+    "matriz_confusion": [
+      [
+        149,
+        15,
+        46
+      ],
+      [
+        20,
+        40,
+        0
+      ],
+      [
+        5,
+        0,
+        6
+      ]
+    ],
+    "por_escenario": {
+      "CompositeAttack": {
+        "clase": "Attack",
+        "recall_evento": null,
+        "detectado": false
+      },
+      "DM/AS1": {
+        "clase": "Attack",
+        "recall_evento": 0.0,
+        "detectado": false
+      },
+      "DM/AS2": {
+        "clase": "Attack",
+        "recall_evento": null,
+        "detectado": false
+      },
+      "DM/AS3": {
+        "clase": "Attack",
+        "recall_evento": 1.0,
+        "detectado": true
+      },
+      "DoS/AS1": {
+        "clase": "Attack",
+        "recall_evento": 0.3333333333333333,
+        "detectado": true
+      },
+      "MS/AS1": {
+        "clase": "Attack",
+        "recall_evento": 1.0,
+        "detectado": true
+      },
+      "MS/AS2": {
+        "clase": "Attack",
+        "recall_evento": 1.0,
+        "detectado": true
+      },
+      "MS/AS3": {
+        "clase": "Attack",
+        "recall_evento": 1.0,
+        "detectado": true
+      },
+      "MS/AS4": {
+        "clase": "Attack",
+        "recall_evento": 0.0,
+        "detectado": false
+      },
+      "BreakFailure": {
+        "clase": "Disturbance",
+        "recall_evento": 1.0,
+        "detectado": true
+      },
+      "BusbarProtection": {
+        "clase": "Disturbance",
+        "recall_evento": 1.0,
+        "detectado": true
+      },
+      "UnderFrequency": {
+        "clase": "Disturbance",
+        "recall_evento": 0.0,
+        "detectado": false
+      },
+      "No_Variable_Loading": {
+        "clase": "Normal",
+        "falsas_alarmas": 0.0
+      },
+      "Variable_Loading": {
+        "clase": "Normal",
+        "falsas_alarmas": 0.7142857142857143
+      }
+    }
+  },
+  "resumen_semillas": {
+    "n_semillas": 1,
+    "macro_f1": {
+      "media": 0.5540566770186335,
+      "std": 0.0,
+      "min": 0.5540566770186335,
+      "max": 0.5540566770186335
+    },
+    "accuracy": {
+      "media": 0.693950177935943,
+      "std": 0.0,
+      "min": 0.693950177935943,
+      "max": 0.693950177935943
+    },
+    "recall_Normal": {
+      "media": 0.7095238095238096,
+      "std": 0.0,
+      "min": 0.7095238095238096,
+      "max": 0.7095238095238096
+    },
+    "recall_Disturbance": {
+      "media": 0.6666666666666666,
+      "std": 0.0,
+      "min": 0.6666666666666666,
+      "max": 0.6666666666666666
+    },
+    "recall_Attack": {
+      "media": 0.5454545454545454,
+      "std": 0.0,
+      "min": 0.5454545454545454,
+      "max": 0.5454545454545454
+    },
+    "eventos_detectados": {
+      "media": 7.0,
+      "std": 0.0,
+      "min": 7.0,
+      "max": 7.0
+    },
+    "eventos_total": {
+      "media": 12.0,
+      "std": 0.0,
+      "min": 12.0,
+      "max": 12.0
+    },
+    "falsas_alarmas_normal": {
+      "media": 0.35714285714285715,
+      "std": 0.0,
+      "min": 0.35714285714285715,
+      "max": 0.35714285714285715
+    }
+  },
+  "metricas_por_semilla": {
+    "4": {
+      "n_ventanas": 281,
+      "accuracy": 0.693950177935943,
+      "macro_f1": 0.5540566770186335,
+      "recall": {
+        "Normal": 0.7095238095238096,
+        "Disturbance": 0.6666666666666666,
+        "Attack": 0.5454545454545454
+      },
+      "precision": {
+        "Normal": 0.8563218390804598,
+        "Disturbance": 0.7272727272727273,
+        "Attack": 0.11538461538461539
+      },
+      "f1": {
+        "Normal": 0.7760416666666666,
+        "Disturbance": 0.6956521739130435,
+        "Attack": 0.19047619047619047
+      },
+      "matriz_confusion": [
+        [
+          149,
+          15,
+          46
+        ],
+        [
+          20,
+          40,
+          0
+        ],
+        [
+          5,
+          0,
+          6
+        ]
+      ],
+      "por_escenario": {
+        "CompositeAttack": {
+          "clase": "Attack",
+          "recall_evento": null,
+          "detectado": false
+        },
+        "DM/AS1": {
+          "clase": "Attack",
+          "recall_evento": 0.0,
+          "detectado": false
+        },
+        "DM/AS2": {
+          "clase": "Attack",
+          "recall_evento": null,
+          "detectado": false
+        },
+        "DM/AS3": {
+          "clase": "Attack",
+          "recall_evento": 1.0,
+          "detectado": true
+        },
+        "DoS/AS1": {
+          "clase": "Attack",
+          "recall_evento": 0.3333333333333333,
+          "detectado": true
+        },
+        "MS/AS1": {
+          "clase": "Attack",
+          "recall_evento": 1.0,
+          "detectado": true
+        },
+        "MS/AS2": {
+          "clase": "Attack",
+          "recall_evento": 1.0,
+          "detectado": true
+        },
+        "MS/AS3": {
+          "clase": "Attack",
+          "recall_evento": 1.0,
+          "detectado": true
+        },
+        "MS/AS4": {
+          "clase": "Attack",
+          "recall_evento": 0.0,
+          "detectado": false
+        },
+        "BreakFailure": {
+          "clase": "Disturbance",
+          "recall_evento": 1.0,
+          "detectado": true
+        },
+        "BusbarProtection": {
+          "clase": "Disturbance",
+          "recall_evento": 1.0,
+          "detectado": true
+        },
+        "UnderFrequency": {
+          "clase": "Disturbance",
+          "recall_evento": 0.0,
+          "detectado": false
+        },
+        "No_Variable_Loading": {
+          "clase": "Normal",
+          "falsas_alarmas": 0.0
+        },
+        "Variable_Loading": {
+          "clase": "Normal",
+          "falsas_alarmas": 0.7142857142857143
+        }
+      }
+    }
+  }
+}
