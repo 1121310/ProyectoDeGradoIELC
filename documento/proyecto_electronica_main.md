@@ -63,7 +63,7 @@ Todo el documento está en un solo archivo, `main.tex`:
 % =====================================================================
 \newcommand{\NumTesis}{}                 % Nº de tesis
 \newcommand{\TituloProyecto}{Identificación de eventos de operación, fallas eléctricas y ciberataques en subestaciones digitales a partir de mensajes GOOSE de múltiples IED con redes LSTM}
-\newcommand{\TituloObtener}{INGENIERO ELÉCTRICO}
+\newcommand{\TituloObtener}{INGENIERO ELECTRÓNICO}
 \newcommand{\Autor}{Jaime Alfonso Rueda Pérez}
 \newcommand{\FechaSustentacion}{ 10 de diciembre del 2026}
 \newcommand{\Jurado}{}
