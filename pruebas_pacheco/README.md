@@ -46,12 +46,11 @@ Cada figura de las Fig. 2 y 3 tiene dos versiones. La que termina en `_fiel` tie
 | Carpeta o archivo | Contenido |
 |---|---|
 | `resultados/paper_100_seed3_start0/` | Corrida que reproduce el 100 % (matriz de confusión, historia, predicciones y `derivacion.json` con las probabilidades) |
-| `resultados/verif_determinismo/` | La misma configuración repetida con la versión final del código. También da 100 % |
-| `resultados/mi_corrida_100/` | Otra repetición de la misma configuración. También da 100 % |
+| `resultados/verif_determinismo/` | La misma configuración repetida. Da el mismo resultado, lo que confirma que es reproducible |
 | `resultados/fig2_interval.csv` | Barrido del intervalo de adquisición, 18 intervalos por 8 semillas (0 a 7) |
 | `resultados/fig3_start_final.csv` | Barrido del índice inicial, 111 índices por 7 semillas (0 a 6), paso de 10 |
 | `resultados/figuras_paper/` | Figuras 2 a 5 equivalentes a las del artículo |
-| `modelos/` | Pesos, normalización y partición de las tres corridas de 100 % |
+| `modelos/` | Pesos, normalización y partición de las dos corridas |
 
 ## Cómo se regenera
 

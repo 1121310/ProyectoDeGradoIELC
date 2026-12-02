@@ -16,7 +16,7 @@ El proyecto parte del clasificador LSTM de eventos GOOSE de Pacheco *et al.* (I&
 | [`pruebas_conjuntas/`](pruebas_conjuntas/) | **Pruebas conjuntas.** Línea base y modelo extendido evaluados con el mismo protocolo, y sus comparaciones |
 | [`codigo/`](codigo/) | Código de todas las pruebas y cómo correrlo |
 | `dataset/` | Copia del dataset público de Biswas *et al.* ([smartgridadsc/IEC61850SecurityDataset](https://github.com/smartgridadsc/IEC61850SecurityDataset)) |
-| `documento/` | Documento final en LaTeX (`main.tex`), proyecto de Overleaf con las figuras, informe de avance, póster y guía de estilo |
+| `documento/` | Documento final en LaTeX (`main.tex`), proyecto de Overleaf con las figuras, informe de avance y póster |
 | `referencias/` | Artículo de Pacheco *et al.* |
 | `videos/` | Videos de apoyo sobre el código y la fusión de los 18 IED |
 
