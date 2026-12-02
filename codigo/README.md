@@ -74,7 +74,7 @@ python multi_ied/03_experimento.py --modo fusion --conjunto todos --ventana 120 
 python multi_ied/03_experimento.py --modo fusion --conjunto LIED10,LIED11,LIED12
 ```
 
-La batería completa son 33 configuraciones por 5 semillas. En un equipo de 2 núcleos con 2 procesos tarda unas 7,5 horas. `--rapido` corre una semilla con 3 épocas para probar que todo funciona, pero guarda con el mismo nombre que la corrida real, así que esos resultados se deben borrar antes de la corrida completa.
+La batería completa son 33 configuraciones por 5 semillas. `--rapido` corre una semilla con 3 épocas para probar que todo funciona, pero guarda con el mismo nombre que la corrida real, así que esos resultados se deben borrar antes de la corrida completa.
 
 ## Pruebas unitarias
 

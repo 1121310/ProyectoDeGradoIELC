@@ -63,4 +63,4 @@ python paper_grid.py --modos paper29 --balances oversample --seeds 0-6 --starts 
 python paper_figures.py --fig2-csv ../pruebas_pacheco/resultados/fig2_interval.csv --fig3-csv ../pruebas_pacheco/resultados/fig3_start_final.csv --run ../pruebas_pacheco/resultados/paper_100_seed3_start0
 ```
 
-Las corridas guardan un resumen del código con que se hicieron. Como el código se reorganizó después, `evaluate.py --run-id <corrida>` pide `--allow-code-change` para volver a evaluarlas.
+Cada corrida guarda un resumen del código que la produjo. Para volver a evaluarla con el código actual se usa `evaluate.py --run-id <corrida> --allow-code-change`.
