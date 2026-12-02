@@ -19,10 +19,12 @@ from pathlib import Path
 # ==========================================================================
 # 1. Rutas
 # ==========================================================================
-# NO hay ruta por defecto del dataset: debe darse con --dataset-root o con
-# la variable de entorno IEC61850_DATASET_ROOT.
+# El dataset se toma de --dataset-root, de la variable de entorno
+# IEC61850_DATASET_ROOT o, si no se indica, de la copia del repositorio.
 DATASET_ROOT_ENV = "IEC61850_DATASET_ROOT"
-DATASET_ROOT_DEFAULT = os.environ.get(DATASET_ROOT_ENV)  # None si no está
+_DATASET_REPO = Path(__file__).resolve().parent.parent / "dataset" / "IEC61850SecurityDataset"
+DATASET_ROOT_DEFAULT = os.environ.get(DATASET_ROOT_ENV) or (
+    str(_DATASET_REPO) if _DATASET_REPO.is_dir() else None)
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 PROCESSED_DIR = PROJECT_ROOT / "processed_data"

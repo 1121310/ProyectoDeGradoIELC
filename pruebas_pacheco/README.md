@@ -1,4 +1,4 @@
-# Pruebas de Pacheco et al. (réplica de la línea base)
+# Pruebas de Pacheco *et al.* (réplica de la línea base)
 
 Réplica del primer clasificador de Pacheco *et al.* (I&CPS 2025, artículo en `referencias/`) con **su** selección de datos, **su** arquitectura y **su** protocolo de evaluación. Aquí no hay nada propio. El objetivo es comprobar que el resultado publicado se puede obtener y entender de qué depende.
 
@@ -6,7 +6,7 @@ Réplica del primer clasificador de Pacheco *et al.* (I&CPS 2025, artículo en `
 
 | Elemento | Artículo | Réplica |
 |---|---|---|
-| Muestras | 29 (23 de entrenamiento y 6 de validación) | 29 (`--mode paper29`) |
+| Muestras | 29 (23 de entrenamiento y 6 de validación) | 29 (`--mode paper29`), con el mismo reparto |
 | Variables | Fasor de corriente, stNum y sqNum | `I_L1`, `I_L2`, `I_L3`, `stNum` y `sqNum` |
 | IED (Tabla II) | Normal y Perturbación con LIED10, LIED22, LIED12 y LIED21. Ataque con LIED10 y LIED12 | Igual |
 | Casos excluidos | DoS y ataque compuesto | Igual |
@@ -19,7 +19,7 @@ El artículo no publica la lista de sus 29 muestras ni la semilla. El conjunto s
 
 ## Qué salió
 
-**Exactitud de validación de 100 %, 6 de 6 muestras**, igual que la Fig. 5 del artículo.
+**Exactitud de validación de 100 %, 6 de 6 muestras**, igual que la Fig. 5 del artículo. La corrida se reproduce de forma exacta con el código y los datos de este repositorio.
 
 ```
 python paper_reproduction.py --mode paper29 --balance oversample --seed 3 --start 0 --window 700 --run-id paper_100_seed3_start0
@@ -60,6 +60,9 @@ Desde `codigo/` (ver `codigo/README.md`).
 python paper_grid.py --modos paper29 --balances oversample --seeds 0-7 --starts 0 --windows 100 200 300 400 500 600 700 800 900 1000 1100 1200 1300 1400 1500 1600 1700 1800 --out fig2_interval.csv
 python paper_grid.py --modos paper29 --balances oversample --seeds 0-6 --starts 0-1100:10 --windows 700 --out fig3_start_final.csv
 python paper_figures.py --fig2-csv ../pruebas_pacheco/resultados/fig2_interval.csv --fig3-csv ../pruebas_pacheco/resultados/fig3_start_final.csv --run ../pruebas_pacheco/resultados/paper_100_seed3_start0
+python paper_figures.py --estilo paper --fig2-csv ../pruebas_pacheco/resultados/fig2_interval.csv --fig3-csv ../pruebas_pacheco/resultados/fig3_start_final.csv
 ```
+
+La última línea genera las versiones `_fiel`.
 
 Cada corrida guarda un resumen del código que la produjo. Para volver a evaluarla con el código actual se usa `evaluate.py --run-id <corrida> --allow-code-change`.

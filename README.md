@@ -2,7 +2,7 @@
 
 **Identificación de eventos de operación, fallas eléctricas y ciberataques en subestaciones digitales a partir de mensajes GOOSE de múltiples IED con redes LSTM**
 
-Jaime Alfonso Rueda Pérez · Universidad de los Andes · Departamento de Ingeniería Eléctrica y Electrónica
+Jaime Alfonso Rueda Pérez · Universidad de los Andes · Departamento de Ingeniería Eléctrica y Electrónica\
 Asesor: Felipe Forero Rodríguez
 
 El proyecto parte del clasificador LSTM de eventos GOOSE de Pacheco *et al.* (I&CPS 2025), que usa 4 de los 18 IED de la subestación. Primero lo replica y luego lo extiende para que la red vea los 18 IED a la vez en una rejilla temporal común.
@@ -11,12 +11,12 @@ El proyecto parte del clasificador LSTM de eventos GOOSE de Pacheco *et al.* (I&
 
 | Carpeta | Contenido |
 |---|---|
-| [`pruebas_pacheco/`](pruebas_pacheco/) | **Pruebas de Pacheco et al.** Réplica del artículo con su protocolo. Reproduce el 100 % de exactitud y sus figuras |
+| [`pruebas_pacheco/`](pruebas_pacheco/) | **Pruebas de Pacheco *et al.*** Réplica del artículo con su protocolo. Reproduce el 100 % de exactitud y sus figuras |
 | [`pruebas_propias/`](pruebas_propias/) | **Pruebas propias.** Mapa de evidencia, aporte de cada IED y modelo extendido con los 18 IED |
 | [`pruebas_conjuntas/`](pruebas_conjuntas/) | **Pruebas conjuntas.** Línea base y modelo extendido evaluados con el mismo protocolo, y sus comparaciones |
 | [`codigo/`](codigo/) | Código de todas las pruebas y cómo correrlo |
 | `dataset/` | Copia del dataset público de Biswas *et al.* ([smartgridadsc/IEC61850SecurityDataset](https://github.com/smartgridadsc/IEC61850SecurityDataset)) |
-| `documento/` | Documento final en LaTeX (`main.tex`), proyecto de Overleaf con las figuras, informe de avance y póster |
+| `documento/` | Documento final en LaTeX (`main.tex` y `figuras/`) y compilado (`documento_final.pdf`), informe de avance (`informe_avance/`) y póster de la DEMO IELE (`poster/`) |
 | `referencias/` | Artículo de Pacheco *et al.* |
 | `videos/` | Videos de apoyo sobre el código y la fusión de los 18 IED |
 
@@ -32,7 +32,7 @@ Evaluado con validación cruzada dejando un escenario fuera y 5 semillas, frente
 | Eventos detectados (de 12) | 8,0 | **11,6** |
 | Falsas alarmas en operación normal | 48 % | **27 %** |
 
-LIED11, que no está en la selección de Pacheco *et al.*, es el único IED que registra tres de los nueve ataques. La mejora aparece solo cuando la red ve los IED juntos y alineados en el tiempo.
+LIED11, que no está en la selección de Pacheco *et al.*, es el único IED que registra DM/AS2 y el ataque compuesto, y con él se detectan los nueve ataques. La mejora aparece solo cuando la red ve los IED juntos y alineados en el tiempo.
 
 ## Proyecto relacionado
 

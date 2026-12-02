@@ -26,7 +26,7 @@ Archivos `resultados/mapa_evidencia.png`, `mapa_evidencia.csv` y `evidencia_even
 | Falla de interruptor y protección de barra | 13 IED |
 | Baja frecuencia | 17 IED (todos menos BIED100) |
 
-Solo cuatro IED registran algún ataque. De los 57 pares de escenario e IED con evidencia de un evento, 35 están fuera de la Tabla II. El mapa se recalculó con 40 combinaciones de umbrales y de captura de referencia (`resultados/sensibilidad/`). Con la referencia sin carga variable las 20 combinaciones dan exactamente el mismo mapa, y en las 40 LIED11 sigue siendo el único IED que registra DM/AS2 y el ataque compuesto.
+Solo cuatro IED registran algún ataque. De los 57 pares de escenario e IED con evidencia de un evento, 35 están fuera de la Tabla II. El mapa se recalculó con 40 combinaciones de umbrales y de captura de referencia (`resultados/sensibilidad/`). Con la referencia sin carga variable las 20 combinaciones dan exactamente el mismo mapa. Con la referencia de carga variable y umbrales de 3 y 4 desviaciones estándar aparece además LIED41 en todos los ataques, por la diferencia de corriente entre las dos capturas normales. En las 40 combinaciones ningún IED de la Tabla II registra DM/AS2 ni el ataque compuesto, y LIED11 sí.
 
 ### 2. Cada IED por separado
 
@@ -63,8 +63,8 @@ Los mismos IED rinden mucho mejor en fusión que como muestras independientes. L
 | Variante | Macro-F1 | Falsas alarmas en Normal |
 |---|---|---|
 | Representación absoluta, ventana de 60 s con paso de 30 s (elegida) | 0,756 ± 0,045 | 26,5 % |
-| Representación diferencial (stNum y sqNum como cambio) | 0,639 ± 0,034 | 46 % |
-| Representación invariante (diferencial y corrientes suavizadas 10 s) | 0,702 ± 0,039 | 38 % |
+| Representación diferencial (stNum y sqNum como cambio) | 0,639 ± 0,034 | 46,0 % |
+| Representación invariante (diferencial y corrientes suavizadas 10 s) | 0,702 ± 0,039 | 38,0 % |
 | Ventana de 30 s con paso de 15 s | 0,722 ± 0,057 | 46,6 % |
 | Ventana de 120 s con paso de 60 s | 0,757 ± 0,057 | 57,8 % |
 

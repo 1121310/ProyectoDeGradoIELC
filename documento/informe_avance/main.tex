@@ -1,0 +1,365 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+
+
+\newcommand{\pend}[1]{\textcolor{red}{[#1]}}
+
+\setlist{nosep}
+
+\title{\textbf{Informe de Avance de proyecto de Grado para Ingeniería Electrónica}}
+\author{Jaime Rueda Pérez}
+\date{2 de octubre de 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+% =====================================================================
+\section{Resumen ejecutivo}
+% =====================================================================
+
+\subsection{Identificación del proyecto}
+
+
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Título} & Identificación de eventos de operación, fallas eléctricas y ciberataques en subestaciones digitales a partir de mensajes GOOSE de múltiples IED con redes LSTM \\
+\textbf{Estudiante} & Jaime Rueda Pérez \\
+\textbf{Asesor} & Felipe Forero Rodríguez \\
+\textbf{Programa} & Ingeniería Electrónica, Universidad de los Andes \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Objetivos del proyecto}
+
+\paragraph{Objetivo general.}
+Desarrollar un clasificador basado en redes LSTM que distinga eventos de
+operación normal, fallas eléctricas y ciberataques en una subestación digital
+IEC~61850 a partir de mensajes GOOSE, tomando como punto de partida el modelo
+de Pacheco \emph{et al.}~\cite{pacheco} y mejorándolo mediante el uso de la
+información de múltiples IED.
+
+\paragraph{Objetivos específicos.}
+\begin{enumerate}[label=OE\arabic*.]
+  \item Implementar un procedimiento reproducible para extraer, a partir de las
+        capturas del dataset público~\cite{biswas2019,datasetgit}, las variables
+        GOOSE de cada IED (fasores de corriente, stNum y sqNum).
+  \item Replicar el clasificador y el protocolo de evaluación de~\cite{pacheco}
+        como línea base.
+  \item Extender el clasificador para usar la información de múltiples IED de la subestación, más allá de los seleccionados en~\cite{pacheco}.
+  \item Mejorar el desempeño y la capacidad de generalización respecto a la línea
+        base, evaluando con particiones que separen escenarios completos entre
+        entrenamiento y validación.
+\end{enumerate}
+
+\paragraph{Alcance logrado.}
+OE1 y OE2 están completos. Se reprodujo el 100\,\% de exactitud de validación
+reportado en~\cite{pacheco} y se regeneraron sus Figuras 2 a 5. OE3 está completo en su parte principal. OE4 está en curso, la evaluación por escenarios ya está implementada y cuenta con resultados
+preliminares.
+
+\paragraph{Trabajo por hacer.}
+La tarea principal es determinar si los IED no considerados en~\cite{pacheco}
+aportan información relevante para distinguir los eventos, identificando cuáles
+registran cada falla y cada ataque, e incorporarlos al clasificador. Después se
+evaluará el modelo extendido frente a la línea base con particiones por
+escenario y varias semillas, y se redactará el documento final.
+
+\subsection{Ajustes en objetivos o alcance}
+
+El trabajo original abarcaba los dos clasificadores de~\cite{pacheco}: el de
+fasores sobre GOOSE (Sección II) y el de formas de onda sobre Sampled Values
+con un montaje \textit{HIL} (Sección III). Para cumplir los requisitos
+de doble programa se separó en dos proyectos de grado:
+
+\begin{itemize}
+  \item \textbf{Ingeniería Electrónica (este informe):} clasificador GOOSE,
+        procesamiento de tráfico de red IEC~61850 y aprendizaje profundo.
+  \item \textbf{Ingeniería Eléctrica (informe aparte):} modelado en ATPDraw de los
+        eventos operativos, montaje HIL y clasificador sobre Sampled Values, siguiendo
+        \cite{pacheco} y el sistema de Tovar Lozada \emph{et al.}~\cite{tovar2024}.
+\end{itemize}
+
+Además, el alcance pasó de replicar el clasificador de~\cite{pacheco} a
+mejorarlo y extenderlo a múltiples IED, ya que la réplica mostró que el
+100\,\% publicado depende de la partición aleatoria de los datos
+(Sección~\ref{sec:resultados}).
+% =====================================================================
+\section{Introducción}
+% =====================================================================
+
+En una subestación digital (SD) la información de protección y control viaja
+como paquetes Ethernet definidos por la norma IEC~61850~\cite{iec61850}, en
+particular los mensajes GOOSE (Generic Object-Oriented Substation Event) y los
+Sampled Values. Esto permite clasificar automáticamente eventos a partir del
+tráfico, pero también expone la subestación a ciberataques que, desde la
+perspectiva del operador, pueden parecerse a perturbaciones eléctricas o a
+operación normal~\cite{pacheco,abunassar2024}.
+
+Pacheco et al.~\cite{pacheco} proponen dos clasificadores LSTM para este
+problema. El primero, que es el punto de partida de este proyecto, usa
+información de los paquetes GOOSE del dataset público de Biswas
+et al.~\cite{biswas2019,datasetgit} y reporta 100\,\% de exactitud sobre 6
+muestras de validación. Este proyecto replica ese clasificador como línea base,
+analiza hasta qué punto ese resultado refleja la capacidad del modelo para
+generalizar, y busca mejorarlo incorporando la información de múltiples IED.
+
+\section{Marco teórico}
+
+Dentro de una subestación digital, cada IED informa sus cambios de estado y sus
+mediciones mediante mensajes GOOSE (IEC~61850-8-1, EtherType 0x88B8), que se
+publican de forma periódica en modo multicast~\cite{iec61850}. Cada mensaje
+incluye dos contadores que describen su historia. El campo stNum aumenta cuando
+cambia el estado de algún dato publicado, mientras que sqNum cuenta las
+retransmisiones sin cambio de estado~\cite{iec61850}. Por eso, en operación
+normal stNum permanece constante y sqNum aumenta~\cite{datasetgit}, y cualquier
+alteración de ese patrón puede indicar una falla o un mensaje manipulado. Por
+esta razón, Pacheco et al.~\cite{pacheco}, siguiendo a~\cite{abunassar2024},
+toman stNum, sqNum y los fasores de corriente como las variables clave para
+identificar eventos.
+
+Para estudiar este comportamiento se usa el dataset de Biswas
+et al.~\cite{biswas2019}, que contiene trazas GOOSE de una subestación de
+distribución de 66/11~kV con 4 barras y 18 IED~\cite{datasetgit}. El dataset
+reúne tres tipos de escenario. Los normales incluyen operación con y sin carga
+variable. Las perturbaciones corresponden a protección de barra, falla de
+interruptor y deslastre por baja frecuencia. Los ataques comprenden Denial of
+Service, Message Suppression, Data Manipulation y un ataque compuesto, y se
+generaron a partir de la captura normal, insertando o modificando
+tramas~\cite{datasetgit}. Como cada IED publica sus propios mensajes, un mismo
+evento puede quedar registrado de forma distinta según el IED que se observe.
+
+Las trazas de cada IED son secuencias de paquetes en el tiempo, por lo que se
+procesan con redes Long Short-Term Memory (LSTM)~\cite{hochreiter1997}. Estas
+redes recurrentes usan compuertas que controlan qué información se conserva
+entre pasos de tiempo, lo que les permite modelar dependencias largas en una
+secuencia. Pacheco et al.~\cite{pacheco} las eligen porque aprenden
+directamente de los datos crudos, sin transformadas previas como la wavelet
+usada en~\cite{abunassar2024}.
+
+% =====================================================================
+\section{Metodología}
+% =====================================================================
+
+\subsection{Selección de datos}
+Para la línea base se siguió la selección de~\cite{pacheco}. Se excluyen los
+casos DoS y compuesto, y se usan los IED de su Tabla~II, es decir, LIED10,
+LIED12, LIED21 y LIED22 para Normal y Perturbación, y LIED10 y LIED12 para
+Ataque. Cada traza contiene 600~s con un paquete por segundo para cada uno de
+los tres bloques (STATUS, ALARM y MEASUREMENT), es decir, unos 1800 paquetes
+por IED~\cite{pacheco}.
+
+En el modelo extendido se incorporarán los casos DoS y compuesto, que
+\cite{pacheco} excluye, de modo que el clasificador cubra
+todos los ataques del dataset~\cite{datasetgit}. El caso DoS inyecta miles de
+tramas en pocos segundos, por lo que se evaluará si las ventanas deben
+definirse por tiempo en lugar de por número de paquetes.
+
+\subsection{Extracción de variables}
+Se desarrolló un decodificador propio de GOOSE en Python con Scapy que lee los
+archivos PCAP sin modificar el dataset fuente. Para cada paquete se extraen las
+corrientes de fase $I_{L1}, I_{L2}, I_{L3}$ (del bloque MEASUREMENT), stNum y
+sqNum. Además se tomaron las siguientes decisiones propias, no descritas
+en~\cite{pacheco}.
+\begin{itemize}
+  \item Los paquetes STATUS y ALARM reciben de forma causal la última medición
+        de corriente disponible. Los anteriores a la primera medición usan esa
+        primera medición para no introducir ceros artificiales.
+  \item La continuidad de stNum y sqNum se revisa por bloque de control
+        (gocbRef), sin mezclar bloques.
+  \item Cada ejecución guarda el hash del código y de los datos, para que ningún
+        resultado se reutilice con otra configuración.
+\end{itemize}
+
+\subsection{Modelo y entrenamiento}
+Se implementó exactamente la arquitectura de la Tabla~III de~\cite{pacheco}
+(Tabla~\ref{tab:modelo}), con optimizador Adam~\cite{kingma2015}, pérdida de
+entropía cruzada categórica, 20 épocas, lotes de 32 y balanceo de clases, como
+indica~\cite{pacheco}. El balanceo se hizo por sobremuestreo del conjunto de
+entrenamiento, decisión propia, pues~\cite{pacheco} no especifica el método.
+Se usa una ventana de 700 paquetes, el intervalo con el que~\cite{pacheco}
+obtiene 100\,\%.
+
+\begin{table}[H]
+\centering
+\caption{Arquitectura LSTM utilizada, tomada de la Tabla III de~\cite{pacheco}.}
+\label{tab:modelo}
+\begin{tabular}{lccl}
+\toprule
+Capa & Unidades & Activación & Parámetros \\
+\midrule
+LSTM    & 64 & --      & return\_sequences=True \\
+Dropout & -- & --      & 30\,\% \\
+LSTM    & 32 & --      & return\_sequences=False \\
+Dropout & -- & --      & 30\,\% \\
+Dense   & 32 & ReLU    & -- \\
+Dropout & -- & --      & 20\,\% \\
+Dense   & 3  & softmax & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Protocolos de evaluación}
+\begin{enumerate}
+  \item Protocolo publicado en~\cite{pacheco}. Se usan 29 muestras divididas
+        aleatoriamente 80/20, con 23 de entrenamiento y 6 de validación. Como
+        \cite{pacheco} no publica la semilla ni la lista de sus 29 muestras, se
+        reconstruyó el conjunto a partir de las trazas que contienen el evento y
+        se buscó la semilla.
+  \item Protocolo propio por escenarios. Todas las trazas de un mismo escenario
+        quedan en el mismo lado de la partición, y se repite el entrenamiento
+        dejando cada vez un escenario fuera para validar. Este protocolo mide
+        generalización, cosa que el reparto aleatorio no hace porque mezcla IED
+        de un mismo escenario entre entrenamiento y validación.
+\end{enumerate}
+
+% =====================================================================
+\section{Resultados}\label{sec:resultados}
+% =====================================================================
+
+\subsection{Reproducción del protocolo publicado}
+Con 29 muestras, ventana de 700 paquetes desde el índice 0 y la semilla 3 se
+obtuvo una exactitud de validación de 100\,\% (6 de 6), igual a la Figura~5
+de~\cite{pacheco} (Fig.~\ref{fig:cm}). El resultado se verificó re-ejecutando
+con el código actual. Sin embargo, hay tres observaciones importantes.
+\begin{itemize}
+  \item Con la misma configuración, las semillas 0 a 7 dan entre 50\,\% y
+        83\,\%, y solo la semilla 3 llega a 100\,\%.
+  \item Con 6 muestras de validación cada acierto vale 16,7 puntos, como
+        advierte el propio~\cite{pacheco}.
+  \item El acierto es marginal. Las muestras de ataque salen con probabilidad
+        de ataque cercana a 0,50 frente a 0,35 de operación normal.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.42\linewidth]{figs/fig5_matriz_confusion.png}\hfill
+\includegraphics[width=0.55\linewidth]{figs/fig4_curvas_loss_accuracy.png}
+\caption{A la izquierda, matriz de confusión de validación (6 muestras),
+equivalente a la Fig.~5 de~\cite{pacheco}. A la derecha, pérdida y exactitud
+durante el entrenamiento, equivalente a la Fig.~4 de~\cite{pacheco}.}
+\label{fig:cm}
+\end{figure}
+
+\subsection{Intervalo de adquisición e índice inicial}
+Se repitieron los barridos de las Figuras 2 y 3 de~\cite{pacheco} con varias
+semillas (Figs.~\ref{fig:fig2} y~\ref{fig:fig3}). Con la semilla 3 se alcanza
+100\,\% desde 600 paquetes, lo que coincide con lo reportado en~\cite{pacheco},
+donde 700 paquetes bastan. En cambio, la forma de la curva de índice inicial no
+coincide. Aquí se obtiene 100\,\% de forma continua entre 0 y 740 y luego cae,
+mientras que~\cite{pacheco} reporta una base de 83\,\% con picos aislados cerca
+de 300, 470 y 600. La media entre semillas se mantiene entre 0,6 y 0,75 en
+ambos barridos, lo que muestra que los picos de 100\,\% dependen de la
+partición.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{figs/fig2_intervalo_adquisicion.png}
+\caption{Exactitud en función del intervalo de adquisición, equivalente a la
+Fig.~2 de~\cite{pacheco}. La curva azul corresponde a la semilla 3 y la banda
+gris a la media $\pm1\sigma$ de 8 semillas.}
+\label{fig:fig2}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{figs/fig3_indice_inicial.png}
+\caption{Exactitud en función del índice inicial con ventana de 700 paquetes,
+equivalente a la Fig.~3 de~\cite{pacheco}. Las líneas naranjas marcan los
+índices 300, 470 y 600 citados en~\cite{pacheco}.}
+\label{fig:fig3}
+\end{figure}
+
+\subsection{Avance preliminar con múltiples IED}
+Como primer paso hacia OE3, se extrajeron las trazas de los 18 IED en los 14
+escenarios del dataset, incluidos DoS y el ataque compuesto, y se comparó cada
+traza con la operación normal del mismo IED para identificar qué IED registran
+cada evento (Fig.~\ref{fig:mapa}). Los ataques dejan rastro en pocos IED, y
+algunos se registran en IED distintos a los de la Tabla~II de~\cite{pacheco},
+como LIED11 en el ataque compuesto y en DM/AS2. Algo similar ocurre con el
+deslastre por baja frecuencia, que se registra en LIED32, LIED33, LIED42,
+LIED43 y UFIED.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/mapa_evidencia.png}
+\caption{IED que registran cada evento frente a la operación normal del mismo
+IED. En negrita, los IED de la Tabla~II de~\cite{pacheco}.}
+\label{fig:mapa}
+\end{figure}
+
+Pruebas iniciales con la evaluación por escenarios sugieren que combinar la
+información de varios IED en una misma entrada del modelo permite detectar
+eventos que con cuatro IED no se observan, como el deslastre por baja
+frecuencia. Estos resultados son preliminares y se consolidarán con varias
+semillas en la fase final.
+
+
+% =====================================================================
+\section{Conclusiones parciales}
+% =====================================================================
+
+\begin{itemize}
+  \item Se reprodujo el clasificador GOOSE de~\cite{pacheco} y su resultado de
+        100\,\% con la arquitectura y el protocolo publicados.
+  \item Ese 100\,\% depende de la partición aleatoria y de una validación de 6
+        muestras, por lo que no es una propiedad estable del método.
+  \item La línea base usa solo cuatro de los 18 IED de la subestación. Los
+        resultados preliminares muestran que varios eventos se registran en
+        otros IED, lo que respalda la extensión a múltiples IED. La siguiente
+        etapa es consolidar esa extensión y medir la generalización con
+        particiones por escenario.
+\end{itemize}
+
+% =====================================================================
+\section{Autodiagnóstico}
+
+\begin{table}[H]
+\centering
+\caption{Avance por actividad.}
+\begin{tabularx}{\linewidth}{@{}Xcl@{}}
+\toprule
+Actividad & Avance & Observación \\
+\midrule
+Revisión bibliográfica (IEC 61850, GOOSE, LSTM, \cite{pacheco,biswas2019}) & 100\,\% & -- \\
+Decodificador GOOSE y extracción de variables & 100\,\% & Con pruebas unitarias \\
+Réplica de la línea base de~\cite{pacheco} & 100\,\% & 100\,\% con semilla 3 \\
+Regeneración de Figuras 2 a 5 de~\cite{pacheco} & 100\,\% & Fig.~3 difiere en forma \\
+Evaluación por escenarios & 50\,\% & Falta generar resultados \\
+Extensión a múltiples IED & 50\,\% & Actividad principal pendiente \\
+Documento final & 10\,\% & -- \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Desfases y soluciones.}
+La réplica tomó más tiempo del previsto porque~\cite{pacheco} no publica la
+semilla ni la lista exacta de las 29 muestras. Se resolvió reconstruyendo el
+conjunto y buscando la semilla. 
+
+\paragraph{Cronograma de la fase final.}
+\begin{enumerate}
+  \item Identificar qué IED registran cada falla y cada ataque. [Semana 9]
+  \item Incorporar esos IED al clasificador. [Semana 9]
+  \item Comparar el modelo extendido con la línea base mediante evaluación por
+        escenarios y varias semillas. [Semana 10-11]
+  \item Redacción y revisión del documento final. [Semana 13]
+  \item Preparación de la sustentación. [Semana 14]
+\end{enumerate}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

@@ -1,7 +1,7 @@
 """
 correr_todo.py - Corre el estudio multi-IED completo en orden.
 
-    python multi_ied/correr_todo.py --dataset-root "C:/ruta/IEC61850SecurityDataset"
+    python multi_ied/correr_todo.py
 
 Pasos:
   1. 01_extraer_todos.py          trazas de los 18 IED en los 14 escenarios
@@ -19,6 +19,7 @@ interrumpe: lo que ya tiene resultados se salta. Con 2 nucleos la bateria
 completa (165 corridas) tarda del orden de 7-8 horas.
 
 Opciones:
+    --dataset-root R  por defecto, la copia del repositorio (dataset/)
     --rapido        3 epocas y una semilla, para probar que todo corre
     --semillas ...  por defecto 0 1 2 3 4
     --procesos N    por defecto 1
@@ -84,9 +85,7 @@ def main() -> int:
     extra = ["--epocas", "3"] if a.rapido else []
 
     if not (AQUI / "datos" / "manifest.json").exists():
-        if not a.dataset_root:
-            sys.exit("Falta --dataset-root para extraer las trazas la primera vez.")
-        correr("01_extraer_todos.py", "--dataset-root", a.dataset_root)
+        correr("01_extraer_todos.py", *(["--dataset-root", a.dataset_root] if a.dataset_root else []))
     correr("02_mapa_evidencia.py")
     correr("06_sensibilidad_umbrales.py")
 

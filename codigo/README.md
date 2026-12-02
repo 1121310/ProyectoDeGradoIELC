@@ -6,10 +6,9 @@ Todo el código del proyecto. Los scripts de esta carpeta son la réplica de Pac
 
 ```
 python -m pip install -r requirements.txt
-python -m pip install pandas
 ```
 
-El dataset está en `dataset/IEC61850SecurityDataset/` del repositorio. Nunca se modifica.
+El dataset está en `dataset/IEC61850SecurityDataset/` y los scripts lo usan por defecto. Otra copia se indica con `--dataset-root` o con la variable `IEC61850_DATASET_ROOT`. El código nunca modifica el dataset.
 
 ## Dónde se guarda cada cosa
 
@@ -22,17 +21,17 @@ El dataset está en `dataset/IEC61850SecurityDataset/` del repositorio. Nunca se
 | Mapa de evidencia, sensibilidad, ranking y experimentos con IED fuera de la Tabla II | `pruebas_propias/resultados/` |
 | Experimentos con los IED de la Tabla II y comparaciones | `pruebas_conjuntas/resultados/` |
 
-## 1. Réplica de Pacheco et al.
+## 1. Réplica de Pacheco *et al.*
 
 Desde `codigo/`.
 
 ```
-python parse_goose.py --dataset-root ../dataset/IEC61850SecurityDataset
-python audit_muestras.py --dataset-root ../dataset/IEC61850SecurityDataset
+python parse_goose.py
+python audit_muestras.py
 python paper_reproduction.py --mode paper29 --balance oversample --seed 3 --start 0 --window 700 --run-id paper_100_seed3_start0
 ```
 
-El primer comando decodifica las capturas de los 4 IED de la Tabla II. El segundo compara cada traza de ataque con la captura normal y guarda qué trazas difieren, que es lo que permite reconstruir las 29 muestras. El tercero reproduce el 100 %. Los barridos y las figuras están en `pruebas_pacheco/README.md`.
+El primer comando decodifica las capturas de los 4 IED de la Tabla II. El segundo compara cada traza de ataque con la captura normal y guarda qué trazas difieren, que es lo que permite reconstruir las 29 muestras. El tercero reproduce el 100 %. Las trazas y la auditoría deben corresponder a la misma copia del dataset, así que si se vuelve a decodificar también se vuelve a auditar. Los barridos y las figuras están en `pruebas_pacheco/README.md`.
 
 Modos de selección de muestras de `paper_reproduction.py`
 
@@ -48,7 +47,7 @@ Modos de selección de muestras de `paper_reproduction.py`
 Desde `codigo/`. Corre todo, se puede interrumpir y retomar porque salta lo que ya tiene resultados.
 
 ```
-python multi_ied/correr_todo.py --procesos 2 --dataset-root ../dataset/IEC61850SecurityDataset
+python multi_ied/correr_todo.py --procesos 2
 ```
 
 Pasos, también ejecutables por separado
@@ -79,5 +78,6 @@ La batería completa son 33 configuraciones por 5 semillas. `--rapido` corre una
 ## Pruebas unitarias
 
 ```
+python -m pip install pytest
 python -m pytest tests
 ```
